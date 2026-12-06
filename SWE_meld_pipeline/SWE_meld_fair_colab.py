@@ -123,6 +123,47 @@ def stage_csvs():
     log("csvs ready")
 
 
+
+# ------------------------------------------------------- progress reporter
+class _ProgressReporter:
+    """Background thread printing approx progress every `interval` seconds."""
+    def __init__(self, total, label, interval=120):
+        import threading
+        self.total = max(total, 1)
+        self.label = label
+        self.interval = interval
+        self.done = 0
+        self._stop = threading.Event()
+        self._t0 = __import__("time").time()
+        self._thread = threading.Thread(target=self._loop, daemon=True)
+
+    def start(self):
+        self._thread.start()
+        return self
+
+    def _loop(self):
+        import time
+        while not self._stop.wait(self.interval):
+            self._report()
+
+    def tick(self, n=1):
+        self.done += n
+
+    def _report(self):
+        import time
+        el = time.time() - self._t0
+        pct = 100.0 * self.done / self.total
+        rate = self.done / max(el, 1) * 60
+        eta_min = (self.total - self.done) / max(rate, 1e-9) if rate else float("inf")
+        log(f"{self.label}: ~{pct:.1f}% ({self.done}/{self.total}) "
+            f"| {rate:.1f}/min | ETA ~{eta_min/60:.1f} h" if rate
+            else f"{self.label}: starting...")
+
+    def finish(self):
+        self._stop.set()
+        self._report()
+
+
 # ------------------------------------------------------------------ stage 3
 def _assemble_one(job):
     """Worker: assemble ONE realigned utterance video. Must be top-level
@@ -203,13 +244,13 @@ def stage_assemble(split=None, dia_ids=None, workers=None):
     nw = workers or min(os.cpu_count() or 4, 12)
     log(f"assemble: using {nw} workers")
     made = failed = 0
+    prog = _ProgressReporter(len(todo), "assemble").start()
     with mp.Pool(nw) as pool:
-        for i, res in enumerate(pool.imap_unordered(_assemble_one, todo, chunksize=4)):
+        for res in pool.imap_unordered(_assemble_one, todo, chunksize=4):
             made += int(res[0] == "ok")
             failed += int(res[0] == "fail")
-            if (i + 1) % 200 == 0:
-                log(f"assemble progress: {i+1}/{len(todo)} "
-                    f"({made} ok, {failed} failed)")
+            prog.tick()
+    prog.finish()
     log(f"assemble done: {made} ok, {failed} failed")
 
 
@@ -277,11 +318,12 @@ def stage_crop(split=None, dia_ids=None, workers=None):
     nw = workers or min(os.cpu_count() or 4, 12)
     log(f"crop: using {nw} workers")
     total = 0
+    prog = _ProgressReporter(len(todo), "crop").start()
     with mp.Pool(nw) as pool:
-        for i, n in enumerate(pool.imap_unordered(_crop_one, todo, chunksize=4)):
+        for n in pool.imap_unordered(_crop_one, todo, chunksize=4):
             total += n
-            if (i + 1) % 200 == 0:
-                log(f"crop progress: {i+1}/{len(todo)} ({total} crops so far)")
+            prog.tick()
+    prog.finish()
     log(f"crop done: {total} crops written")
 
 
