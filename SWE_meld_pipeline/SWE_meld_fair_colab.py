@@ -284,8 +284,8 @@ def stage_features(split=None, method="geom", max_utts=None):
     NOSE_TIP, CHIN, FOREHEAD = 1, 152, 10
 
     def geom_feats(lm):
-        """lm: (478,3) normalized landmarks -> compact geometric vector."""
-        p = lambda i: np.array([lm[i].x, lm[i].y, lm[i].z])
+        """lm: (478,3) array of normalized landmarks -> geometric vector."""
+        p = lambda i: lm[i]
         def d(a, b):
             return float(np.linalg.norm(p(a) - p(b)))
         def mean_pair(idxs):
@@ -295,14 +295,14 @@ def stage_features(split=None, method="geom", max_utts=None):
             d(61, 291),          # lip aperture (outer)
             d(78, 308),          # lip aperture (inner)
             mean_pair(LIP_OUTER),
-            d(33, 263),          # eye distance
-            d(159, 386),         # eye openness L/R approx via landmarks
+            d(33, 263),          # inter-eye distance
+            d(159, 386),
             d(145, 374),
             d(70, 300),          # brow spread
             d(105, 334),
             d(NOSE_TIP, CHIN),   # lower face length
             d(FOREHEAD, NOSE_TIP),
-            float(lm[1].y - lm[152].y),   # head tilt proxy
+            float(lm[1, 1] - lm[152, 1]),   # head tilt proxy
         ]
         return feats
 
