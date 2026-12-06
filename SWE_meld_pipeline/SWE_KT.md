@@ -1,0 +1,177 @@
+# SWE MELD Pipeline — Knowledge Transfer Document
+
+**Purpose**: complete handover for continuing this project in a new session.
+Read this first; it is the single source of truth for what exists, why, and what is next.
+
+**Last updated**: during the holistic extraction full run (train+dev+test in progress on Colab).
+
+---
+
+## 1. Project context
+
+PhD project: **trimodal emotion recognition in conversation (ERC)** on the MELD dataset,
+using ensemble learning with a **cloud-computing efficiency angle** (cost-aware feature
+extraction is part of the thesis narrative). MELD = multi-party TV-show dialogue clips
+(Friends etc.), ~13.6k utterances, 7 emotion labels, heavy class imbalance
+(neutral dominates; fear/disgust rare).
+
+The pipeline extracts multiple independent feature channels per utterance; pooling and
+fusion are deliberately deferred to experiment time. **All channels are stored as
+per-frame sequences in fp16.**
+
+## 2. Infrastructure (unchanging facts)
+
+- **Production runs: Google Colab** (browser, T4 GPU VM). User runs copy-paste notebook cells.
+- **Smoke tests: Modal** (account `mrg-pbcoe`, volume `meld-data` containing MELD.Raw +
+  MELD_FAIR CSVs). User forbade production on Modal — smoke tests only.
+- **Distribution channel: GitHub repo `sgimayank/06Dec`** (public). Colab pulls code via git.
+  Local mirror on the Windows machine: `C:\06 Dec Publication Reverse Engineering\SWE_meld_pipeline\`;
+  git working copy at `/tmp/06Dec` (or re-clone).
+- **Archive: Cloudflare R2**, bucket `ai-ml-files-1`, prefix `meld/`.
+  Credentials exist in earlier session history — do NOT commit them to the repo.
+- All project files are prefixed `SWE` to distinguish from third-party code.
+
+## 3. Operational gotchas (hard-won, do not rediscover)
+
+1. **Windows-side patch scripts must write UTF-8 explicitly** (`io.open(..., encoding='utf-8',
+   newline='')`) — cp1252 corrupts em-dashes (bug `0388c6b`).
+2. **Colab subprocess output is invisible** unless streamed — always use the `stream()`
+   helper (Popen + line-by-line print). Every cell given to the user embeds it.
+3. **User preference (explicit)**: every code cell handed over must be **self-contained**:
+   git pull first, then any needed deletion of stale outputs, then the run command.
+4. MediaPipe `detect_for_video` requires **monotonically increasing timestamps** per
+   landmarker instance. Worker processes persist instances across jobs while each video
+   restarts frame indexing at 0 — the fix accumulates a per-process timestamp base
+   (`ts_base`, +1s gap between videos). This bug was invisible in single-job Modal smoke
+   tests and only appeared at production scale.
+5. **MediaPipe GPU delegation does not work on Colab/headless Linux** — pip wheels lack
+   support, `BaseOptions.Delegate.GPU` raises RuntimeError. Pipeline attempts GPU and
+   falls back to CPU automatically; holistic extraction is CPU-bound by design.
+6. XNNPACK CPU accelerator logs are normal noise, as is the
+   `landmark_projection_calculator` NORM_RECT warning.
+7. Colab VM disk (`/content/meld_fair`) is ephemeral — features must be archived to R2
+   (or Drive) before session end.
+
+## 4. Pipeline layout
+
+Single driver: `SWE_meld_pipeline/SWE_meld_fair_colab.py`, CLI stages:
+`download, csvs, assemble, crop, features, hsemotion, hsem_merge, holistic, all`.
+Smoke-test subsetting: `--split dev --dia 0 1 2` (24 utterances).
+
+Data layout on the Colab VM (ROOT=`/content/meld_fair`):
+
+```
+MELD.Raw/             raw dataset
+csvs/                 MELD-FAIR CSVs
+realigned/{split}/videos/diaXXXX/dia{D}_utt{U}.mp4    13,625 utterance clips
+faces/{split}/diaXXXX/{utt}/NNNN.jpg                  135,932 face crops (5fps, tight bbox)
+features/SWE_hsemotion_seq_{split}.npz                HSEmotion per-frame sequences
+features/holistic/{split}/diaXXXX/utt{N}.npz          landmark sequences per utterance
+```
+
+## 5. Completed milestones
+
+### 5.1 Assemble + crop (DONE)
+13,625 utterance videos assembled, 0 failed. 135,932 face crops at 5fps stride.
+Crops are tight bbox crops (no padding).
+
+### 5.2 R2 backup 1 (DONE)
+`SWE_meld_faces_v1.tar` (2.14 GB) in R2 key `meld/SWE_meld_faces_v1.tar` — crops, CSVs,
+SWE code, `SWE_ARCHIVE_README.md`, MANIFEST.
+
+### 5.3 HSEmotion extraction (DONE, GPU)
+Per-frame sequences fp16, GPU-batched onnxruntime-gpu. Output:
+`features/SWE_hsemotion_seq_{train,dev,test}.npz`:
+train 9,655 utts / 98,819 frames (230MB), dev 1,080 / 11,295 (26MB), test 2,463 / 25,793 (60MB).
+Arrays: `emb [F,1280] fp16`, `probs [F,8] fp16` (softmaxed), `frame_idx [F]`,
+`offsets [U+1]`, plus utt_id/emotion/speaker metadata. ONNX outputs exactly 2 heads:
+`output` [B,8] logits, `onnx::Gemm_952` [B,1280]. ~12 min for train on T4.
+
+**OPEN ISSUE**: the archive/audit cell has a boolean-indexing bug — `probs` is frame-level
+[F,8] but `emotions` is utterance-level [U]; must map utterance emotions to frames via
+`offsets` before indexing. Fix never delivered. **R2 upload status of hsemotion npz is
+UNCERTAIN — verify and upload if missing.**
+
+### 5.4 Holistic landmark extraction (IN PROGRESS — full run active)
+Per utterance npz in `features/holistic/{split}/diaXXXX/utt{N}.npz`:
+- `pose` [T2,4,33,4] fp16 — pose-LITE skeletons, up to 4 persons, stride 2, with
+  `pose_frame_idx` and `pose_n` (person count per frame). x,y,z,visibility per keypoint.
+  Assignment of persons to speakers is deliberately deferred.
+- `face` [T2,478,3] fp16 — dense face mesh, bbox-anchored to full-frame normalized coords,
+  stride 2, `face_frame_idx`, `face_ok` detection flags.
+- `frame_idx` — full decoded-frame timeline.
+- `video_w`, `video_h`.
+- **Hand channel deliberately dropped** — wrist trajectories in pose carry the
+  gesture-level signal; finger articulation was judged unnecessary for utterance-level ERC.
+- GPU delegation impossible (see gotcha 5); CPU with 8-12 workers.
+- Measured throughput: **63.9 frames/s aggregate** (vs 16.3 for the original heavy+native
+  config — 3.9×). Full run ETA ~1.7-3.4h. Resumable per utterance; safe to restart.
+- Validated on Modal smoke before production (64/64 frames, sensible detection rates).
+
+After completion: archive `features/holistic/` to R2 (not yet done).
+
+## 6. Design decisions (the why — do not relitigate without reason)
+
+1. **Per-frame fp16 sequences for everything; pooling deferred to experiment time.**
+2. **Person/gender-agnostic but NOT emotion-agnostic extractors** — emotion information
+   is the signal; identity information is leakage. MELD has recurring characters
+   (Rachel etc.) — identity-contaminated features leak speaker into emotion.
+3. **MARLIN is identity-contaminated** (reconstruction SSL objective); planned mitigation
+   is per-utterance or per-speaker mean subtraction at experiment time.
+4. **Arm A/B experimental design**:
+   - Arm A: zero-emotion-supervision channels — MARLIN, action units, motion/geometry
+   - Arm B: + emotion-supervised channels — HSEmotion, TF-IDF text features
+   The A-vs-B comparison is itself a publishable result.
+5. **TF-IDF bag-of-emotions idea** (user's, well-liked): treat 8-class probs as tokens,
+   IDF computed on train split only amplifies rare minority emotions — zero-training
+   attention-like pooling. Extension: bag-of-visual-words via k-means on embeddings.
+6. **Fine-tuning economics** (for thesis cost angle): probe ~$0-2, LoRA ~$5-25,
+   full FT $20-80, SSL from scratch $2k-20k. LoRA-adapting MARLIN/DFER-CLIP on MELD
+   is a candidate thesis experiment.
+7. emotion2vec exists for audio ("emotionally-inclined data2vec") — check whether the
+   audio pipeline uses it.
+8. Extraction is re-runnable; raw videos are archived. Cheap-first extraction choices
+   (pose-lite, stride) can be upgraded later if the thesis needs finer temporal detail.
+
+## 7. Planned channels not yet built
+
+| channel | status | notes |
+|---|---|---|
+| V1 HSEmotion | DONE (archive pending verify) | static emotion-supervised |
+| geom landmarks (pose+face) | RUNNING | holistic stage |
+| V2 action units (py-feat) | not built | zero emotion supervision, Arm A |
+| V3 MARLIN | not built | video-native SSL face encoder, "WavLM for faces"; GPU |
+| V4 DFER-CLIP | not built | FERV39k checkpoint; temporal + emotion-supervised, domain-matched to TV/movies |
+| V5 head-motion trajectory | not built | pure pandas from bbox CSV, near-free, person-agnostic by construction |
+| TF-IDF pooling post-proc | not built | experiment-time |
+
+No merge stage exists for holistic — assignment/pooling is a post-processing decision.
+
+## 8. Immediate next steps (in order)
+
+1. **Monitor the holistic full run** (~1.7-3.4h from start; resumable). Progress line:
+   `[SWE] holistic: ~X% (n/13182)`.
+2. **When done: archive `features/holistic/` to R2** (tar + upload, pattern follows the
+   hsemotion/faces archives; R2 creds in earlier session history).
+3. **Verify hsemotion R2 upload**; fix the audit-cell offsets bug and upload if missing.
+4. **Build MARLIN stage** — natural next occupant of the T4 GPU. Design constraints
+   already decided (sec 6).
+5. Head-motion channel: nearly free, high value — pure CSV derivation.
+6. Begin pooling/probing experiments once 2+ channels are archived.
+
+## 9. Key file inventory (Windows working dir + repo)
+
+```
+SWE_meld_fair_colab.py     main pipeline driver (all stages)
+SWE_hsemotion_extract.py   hsemotion extraction (reference/standalone)
+SWE_holistic_modal_test.py Modal smoke test for holistic
+SWE_holistic_smoke.py      earlier smoke utilities
+SWE_meld_download.py       MELD download helpers
+SWE_ARCHIVE_README.md      archive format documentation
+SWE_HSEMOTION_README.md    hsemotion format documentation
+README_SWE.md              general pipeline readme
+SWE_KT.md                  this document
+```
+
+Repo: `github.com/sgimayank/06Dec` — push all changes; Colab pulls from it.
+Commit style so far: `SWE: <description>`, incremental commits per fix.
