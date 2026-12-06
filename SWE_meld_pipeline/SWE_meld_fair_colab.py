@@ -660,6 +660,10 @@ HOLI_MODELS = {
 HOLI_WRISTS = (15, 16)  # pose landmark indices: left wrist, right wrist
 HOLI_VIS_MIN = 0.5      # min wrist visibility to seed a hand crop
 HOLI_HAND_GATE = 0.15   # max normalized wrist-to-handwrist distance
+HOLI_POSE_STRIDE = 2    # run pose every 2nd frame (body motion is slow)
+HOLI_FACE_STRIDE = 2    # run face mesh every 2nd frame
+# hands run EVERY frame, seeded from the most recent pose result -
+# staleness is at most one stride interval (~42ms at 24fps)
 
 _HOLI = {}
 
@@ -729,6 +733,8 @@ def _holistic_one(job):
     ts_base = _HOLI.get("ts_base", 0)
 
     frames, poses, pose_ns, faces, face_oks = [], [], [], [], []
+    pose_fidx, face_fidx = [], []
+    _last_pose = (np.zeros((HOLI_MAX_PERSONS, 33, 4), np.float32), [])
     h_frame, h_person, h_side, h_seed, h_lm = [], [], [], [], []
     idx = -1
     while True:
@@ -740,42 +746,51 @@ def _holistic_one(job):
         rgb = np.ascontiguousarray(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
         mim = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb)
 
-        pose_arr = np.zeros((HOLI_MAX_PERSONS, 33, 4), np.float32)
-        res = _HOLI["pose"].detect_for_video(mim, ts)
-        nper = min(len(res.pose_landmarks), HOLI_MAX_PERSONS) if res.pose_landmarks else 0
-        persons = []
-        for pi in range(nper):
-            lms = res.pose_landmarks[pi]
-            P = _lm_arr(lms)
-            vis = np.array([[getattr(l, "visibility", 1.0)] for l in lms], dtype=np.float32)
-            pose_arr[pi] = np.concatenate([P, vis], axis=1)
-            persons.append(P)
         frames.append(idx)
-        poses.append(pose_arr)
-        pose_ns.append(nper)
 
-        # face mesh, bbox-anchored (correct by construction)
-        face_arr = np.zeros((478, 3), np.float32)
-        fok = 0
-        bb = bbox.get(idx)
-        if bb is not None:
-            x1, y1, x2, y2 = bb
-            bw, bh = x2 - x1, y2 - y1
-            ex1 = max(0, int(x1 - 0.25 * bw)); ex2 = min(W, int(x2 + 0.25 * bw))
-            ey1 = max(0, int(y1 - 0.25 * bh)); ey2 = min(H, int(y2 + 0.25 * bh))
-            crop = np.ascontiguousarray(rgb[ey1:ey2, ex1:ex2])
-            if crop.size:
-                fr = _HOLI["face"].detect_for_video(
-                    mp.Image(image_format=mp.ImageFormat.SRGB, data=crop), ts)
-                if fr.face_landmarks:
-                    F = _lm_arr(fr.face_landmarks[0])
-                    cw, ch = ex2 - ex1, ey2 - ey1
-                    F[:, 0] = (ex1 + F[:, 0] * cw) / W
-                    F[:, 1] = (ey1 + F[:, 1] * ch) / H
-                    face_arr = F
-                    fok = 1
-        faces.append(face_arr)
-        face_oks.append(fok)
+        # pose: strided - body motion is slow, inference is the dominant cost.
+        # last pose result carries forward to seed hands on skipped frames.
+        if idx % HOLI_POSE_STRIDE == 0:
+            pose_arr = np.zeros((HOLI_MAX_PERSONS, 33, 4), np.float32)
+            res = _HOLI["pose"].detect_for_video(mim, ts)
+            nper = min(len(res.pose_landmarks), HOLI_MAX_PERSONS) if res.pose_landmarks else 0
+            persons = []
+            for pi in range(nper):
+                lms = res.pose_landmarks[pi]
+                P = _lm_arr(lms)
+                vis = np.array([[getattr(l, "visibility", 1.0)] for l in lms], dtype=np.float32)
+                pose_arr[pi] = np.concatenate([P, vis], axis=1)
+                persons.append(P)
+            poses.append(pose_arr)
+            pose_ns.append(nper)
+            pose_fidx.append(idx)
+            _last_pose = (pose_arr.copy(), list(persons))
+        pose_arr, persons = _last_pose
+
+        # face mesh, bbox-anchored (correct by construction), strided
+        if idx % HOLI_FACE_STRIDE == 0:
+            face_arr = np.zeros((478, 3), np.float32)
+            fok = 0
+            bb = bbox.get(idx)
+            if bb is not None:
+                x1, y1, x2, y2 = bb
+                bw, bh = x2 - x1, y2 - y1
+                ex1 = max(0, int(x1 - 0.25 * bw)); ex2 = min(W, int(x2 + 0.25 * bw))
+                ey1 = max(0, int(y1 - 0.25 * bh)); ey2 = min(H, int(y2 + 0.25 * bh))
+                crop = np.ascontiguousarray(rgb[ey1:ey2, ex1:ex2])
+                if crop.size:
+                    fr = _HOLI["face"].detect_for_video(
+                        mp.Image(image_format=mp.ImageFormat.SRGB, data=crop), ts)
+                    if fr.face_landmarks:
+                        F = _lm_arr(fr.face_landmarks[0])
+                        cw, ch = ex2 - ex1, ey2 - ey1
+                        F[:, 0] = (ex1 + F[:, 0] * cw) / W
+                        F[:, 1] = (ey1 + F[:, 1] * ch) / H
+                        face_arr = F
+                        fok = 1
+            faces.append(face_arr)
+            face_oks.append(fok)
+            face_fidx.append(idx)
 
         # hands: seed at every sufficiently-visible wrist of every person,
         # dedupe nearby seeds; store sparsely with person/side provenance
@@ -826,9 +841,11 @@ def _holistic_one(job):
     np.savez_compressed(
         out_path,
         frame_idx=np.array(frames, dtype=np.int32),
-        pose=np.stack(poses).astype(np.float16),
+        pose=np.stack(poses).astype(np.float16) if poses else np.zeros((0, HOLI_MAX_PERSONS, 33, 4), np.float16),
+        pose_frame_idx=np.array(pose_fidx, dtype=np.int32),
         pose_n=np.array(pose_ns, dtype=np.int8),
-        face=np.stack(faces).astype(np.float16),
+        face=np.stack(faces).astype(np.float16) if faces else np.zeros((0, 478, 3), np.float16),
+        face_frame_idx=np.array(face_fidx, dtype=np.int32),
         face_ok=np.array(face_oks, dtype=np.int8),
         hand_frame=np.array(h_frame, dtype=np.int32),
         hand_person=np.array(h_person, dtype=np.int8),
