@@ -242,9 +242,10 @@ def stage_features(split=None, method="geom", max_utts=None):
       split, dia_id, utt_id, label, feat (float32 vector)
     """
     import cv2
+    import importlib
     import mediapipe as mp
-    import mediapipe.tasks.python.vision as mpv
-    import mediapipe.tasks.python as mpp
+    mpv = importlib.import_module("mediapipe.tasks.python.vision")
+    mpp = importlib.import_module("mediapipe.tasks.python")
     import glob
 
     os.makedirs(FEATS, exist_ok=True)
