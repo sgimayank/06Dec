@@ -674,15 +674,29 @@ def _holi_init():
         if not os.path.exists(path):
             urllib.request.urlretrieve(url, path)
     _HOLI["mpv"] = mpv
-    _HOLI["pose"] = mpv.PoseLandmarker.create_from_options(mpv.PoseLandmarkerOptions(
-        base_options=mpp.BaseOptions(model_asset_path=os.path.join(ROOT, HOLI_MODELS["pose"][0])),
-        running_mode=mpv.RunningMode.VIDEO, num_poses=HOLI_MAX_PERSONS))
-    _HOLI["face"] = mpv.FaceLandmarker.create_from_options(mpv.FaceLandmarkerOptions(
-        base_options=mpp.BaseOptions(model_asset_path=os.path.join(ROOT, HOLI_MODELS["face"][0])),
-        running_mode=mpv.RunningMode.VIDEO, num_faces=1))
-    _HOLI["hand"] = mpv.HandLandmarker.create_from_options(mpv.HandLandmarkerOptions(
-        base_options=mpp.BaseOptions(model_asset_path=os.path.join(ROOT, HOLI_MODELS["hand"][0])),
-        running_mode=mpv.RunningMode.VIDEO, num_hands=2))
+    def _build(delegate):
+        kw = {} if delegate is None else {"delegate": delegate}
+        pose = mpv.PoseLandmarker.create_from_options(mpv.PoseLandmarkerOptions(
+            base_options=mpp.BaseOptions(model_asset_path=os.path.join(ROOT, HOLI_MODELS["pose"][0]), **kw),
+            running_mode=mpv.RunningMode.VIDEO, num_poses=HOLI_MAX_PERSONS))
+        face = mpv.FaceLandmarker.create_from_options(mpv.FaceLandmarkerOptions(
+            base_options=mpp.BaseOptions(model_asset_path=os.path.join(ROOT, HOLI_MODELS["face"][0]), **kw),
+            running_mode=mpv.RunningMode.VIDEO, num_faces=1))
+        hand = mpv.HandLandmarker.create_from_options(mpv.HandLandmarkerOptions(
+            base_options=mpp.BaseOptions(model_asset_path=os.path.join(ROOT, HOLI_MODELS["hand"][0]), **kw),
+            running_mode=mpv.RunningMode.VIDEO, num_hands=2))
+        return pose, face, hand
+
+    _HOLI["accel"] = "cpu"
+    if os.environ.get("SWE_HOLI_GPU", "1") != "0":
+        try:
+            gpu_del = mpp.BaseOptions.Delegate.GPU
+            _HOLI["pose"], _HOLI["face"], _HOLI["hand"] = _build(gpu_del)
+            _HOLI["accel"] = "gpu"
+        except Exception as e:
+            log(f"holistic: GPU delegate failed ({type(e).__name__}), using CPU")
+    if "pose" not in _HOLI:
+        _HOLI["pose"], _HOLI["face"], _HOLI["hand"] = _build(None)
 
 
 def _lm_arr(lms):
@@ -695,9 +709,9 @@ def _holistic_one(job):
     face mesh, and hands seeded from every sufficiently-visible wrist."""
     vid, out_path, bbox_rows = job
     if os.path.exists(out_path):
-        return 1
+        return (1, 0)
     if not os.path.exists(vid):
-        return 0
+        return (0, 0)
     import cv2
     import mediapipe as mp
     cv2.setNumThreads(1)
@@ -807,7 +821,7 @@ def _holistic_one(job):
     cap.release()
     _HOLI["ts_base"] = ts_base + int((idx + 2) * ms_per_frame) + 1000
     if not frames:
-        return 0
+        return (0, 0)
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
     np.savez_compressed(
         out_path,
@@ -823,7 +837,7 @@ def _holistic_one(job):
         hand_lm=np.stack(h_lm).astype(np.float16) if h_lm else np.zeros((0, 21, 3), np.float16),
         video_w=W, video_h=H,
     )
-    return 1
+    return (1, idx + 1)
 
 
 def stage_holistic(split=None, dia_ids=None, workers=None):
@@ -859,13 +873,18 @@ def stage_holistic(split=None, dia_ids=None, workers=None):
     nw = workers or min(os.cpu_count() or 4, 12)
     log(f"holistic: using {nw} workers")
     prog = _ProgressReporter(len(todo), "holistic").start()
-    done = 0
+    done, frames_done = 0, 0
+    import time as _time
+    t_start = _time.time()
     with mp.Pool(nw, initializer=_holi_init) as pool:
-        for n in pool.imap_unordered(_holistic_one, todo, chunksize=1):
+        for n, nf in pool.imap_unordered(_holistic_one, todo, chunksize=1):
             done += n
+            frames_done += nf
             prog.tick()
     prog.finish()
-    log(f"holistic done: {done} utterances extracted")
+    dt = max(_time.time() - t_start, 1)
+    log(f"holistic done: {done} utterances, {frames_done} frames, "
+        f"{frames_done / dt:.1f} frames/s aggregate")
 
 
 # ------------------------------------------------------------------ main
