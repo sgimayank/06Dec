@@ -124,112 +124,163 @@ def stage_csvs():
 
 
 # ------------------------------------------------------------------ stage 3
-def stage_assemble(split=None, dia_ids=None, workers_note=""):
-    """Assemble realigned videos. Sequential per dialogue; ~13k utterances."""
+def _assemble_one(job):
+    """Worker: assemble ONE realigned utterance video. Must be top-level
+    (picklable) for multiprocessing."""
+    split, dia, utt, segments, raw_dir, dia_folder, fps = job
+    out_path = os.path.join(dia_folder, f"dia{dia}_utt{utt}.mp4")
+    if os.path.exists(out_path) and os.path.getsize(out_path) > 0:
+        return ("ok", split, dia, utt)
+    os.makedirs(dia_folder, exist_ok=True)
+    tmp_dir = os.path.join(dia_folder, f"tmp_{dia}_{utt}")
+    os.makedirs(tmp_dir, exist_ok=True)
+    list_path = os.path.join(dia_folder, f"tmp_{dia}_{utt}.txt")
+    n = 0
+    with open(list_path, "w") as lst:
+        for odia, outt, start_ts, end_ts in segments:
+            src = os.path.join(raw_dir, f"dia{odia}_utt{outt}.mp4")
+            if not os.path.exists(src):
+                continue
+            tmpv = os.path.join(tmp_dir, f"v{n}.mp4")
+            cmd = [
+                "ffmpeg", "-y", "-threads", "1", "-i", src,
+                "-ss", f"{start_ts}", "-to", f"{end_ts}",
+                "-c:v", "libx264", "-ac", "2", "-c:a", "aac",
+                "-b:a", "127k", "-r", f"{fps}", tmpv,
+            ]
+            if subprocess.call(cmd, stdout=subprocess.DEVNULL,
+                               stderr=subprocess.DEVNULL) == 0:
+                lst.write(f"file '{tmpv}'\n")
+                n += 1
+    ok = False
+    if n:
+        cmd = [
+            "ffmpeg", "-y", "-threads", "1", "-f", "concat", "-safe", "0",
+            "-i", list_path, "-c:v", "libx264", "-ac", "2", "-c:a", "aac",
+            "-b:a", "127k", "-r", f"{fps}", out_path,
+        ]
+        ok = subprocess.call(cmd, stdout=subprocess.DEVNULL,
+                             stderr=subprocess.DEVNULL) == 0
+    # cleanup
+    import shutil
+    shutil.rmtree(tmp_dir, ignore_errors=True)
+    try:
+        os.remove(list_path)
+    except OSError:
+        pass
+    return ("ok" if ok else "fail", split, dia, utt)
+
+
+def stage_assemble(split=None, dia_ids=None, workers=None):
+    """Assemble realigned videos in parallel (one worker per utterance)."""
+    import multiprocessing as mp
+
     ts = pd.read_csv(TS_CSV)
     splits = [split] if split else SPLITS
+    jobs = []
     for sp in splits:
         sub = ts[ts["Split"] == sp]
         if dia_ids:
             sub = sub[sub["Dialogue ID"].isin(dia_ids)]
         raw_dir = os.path.join(RAW, RAW_SPLIT_DIRS[sp])
-        made = failed = 0
         for (dia, utt), g in sub.groupby(["Dialogue ID", "Utterance ID"]):
             dia_folder = os.path.join(REALIGNED, sp, "videos", _dia_dir(dia))
-            os.makedirs(dia_folder, exist_ok=True)
-            out_path = os.path.join(dia_folder, f"dia{dia}_utt{utt}.mp4")
-            if os.path.exists(out_path) and os.path.getsize(out_path) > 0:
-                made += 1
-                continue
             fps = ALT_FPS if dia in ALT_FPS_DIAS.get(sp, set()) else MAIN_FPS
-            tmp_dir = os.path.join(dia_folder, "tmp")
-            os.makedirs(tmp_dir, exist_ok=True)
-            list_path = os.path.join(dia_folder, f"tmp_{dia}_{utt}.txt")
-            n = 0
-            with open(list_path, "w") as lst:
-                for _, r in g.iterrows():
-                    src = os.path.join(
-                        raw_dir,
-                        f"dia{int(r['Original Dialogue ID'])}_utt{int(r['Original Utterance ID'])}.mp4",
-                    )
-                    if not os.path.exists(src):
-                        continue
-                    tmpv = os.path.join(tmp_dir, f"v{n}.mp4")
-                    cmd = [
-                        "ffmpeg", "-y", "-i", src,
-                        "-ss", f"{r['Start Time']}", "-to", f"{r['End Time']}",
-                        "-c:v", "libx264", "-ac", "2", "-c:a", "aac",
-                        "-b:a", "127k", "-r", f"{fps}", tmpv,
-                    ]
-                    if subprocess.call(cmd, stdout=subprocess.DEVNULL,
-                                       stderr=subprocess.DEVNULL) == 0:
-                        lst.write(f"file '{tmpv}'\n")
-                        n += 1
-            if n == 0:
-                failed += 1
-                continue
-            cmd = [
-                "ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", list_path,
-                "-c:v", "libx264", "-ac", "2", "-c:a", "aac",
-                "-b:a", "127k", "-r", f"{fps}", out_path,
+            segments = [
+                (int(r["Original Dialogue ID"]), int(r["Original Utterance ID"]),
+                 float(r["Start Time"]), float(r["End Time"]))
+                for _, r in g.iterrows()
             ]
-            ok = subprocess.call(cmd, stdout=subprocess.DEVNULL,
-                                 stderr=subprocess.DEVNULL) == 0
-            for f in os.listdir(tmp_dir):
-                os.remove(os.path.join(tmp_dir, f))
-            os.remove(list_path)
-            made += int(ok)
-            failed += int(not ok)
-        log(f"assemble {sp}: {made} videos ({failed} failed) {workers_note}")
+            jobs.append((sp, int(dia), int(utt), segments, raw_dir, dia_folder, fps))
+
+    todo = [j for j in jobs
+            if not os.path.exists(os.path.join(j[5], f"dia{j[1]}_utt{j[2]}.mp4"))]
+    log(f"assemble: {len(jobs)} utterances total, {len(todo)} to do "
+        f"({len(jobs)-len(todo)} already exist)")
+
+    nw = workers or min(os.cpu_count() or 4, 12)
+    log(f"assemble: using {nw} workers")
+    made = failed = 0
+    with mp.Pool(nw) as pool:
+        for i, res in enumerate(pool.imap_unordered(_assemble_one, todo, chunksize=4)):
+            made += int(res[0] == "ok")
+            failed += int(res[0] == "fail")
+            if (i + 1) % 200 == 0:
+                log(f"assemble progress: {i+1}/{len(todo)} "
+                    f"({made} ok, {failed} failed)")
+    log(f"assemble done: {made} ok, {failed} failed")
 
 
 # ------------------------------------------------------------------ stage 4
-def stage_crop(split=None, dia_ids=None):
+def _crop_one(job):
+    """Worker: crop speaker faces for ONE utterance video."""
+    vid, out_dir, bbox_rows = job
+    existing = [f for f in os.listdir(out_dir) if f.endswith(".jpg")] \
+        if os.path.isdir(out_dir) else []
+    if existing:
+        return len(existing)
+    if not os.path.exists(vid):
+        return 0
+    os.makedirs(out_dir, exist_ok=True)
+
     import cv2
+    cv2.setNumThreads(1)
+    by_frame = {int(fr): (int(x1), int(y1), int(x2), int(y2))
+                for fr, x1, y1, x2, y2 in bbox_rows}
+    total = 0
+    cap = cv2.VideoCapture(vid)
+    idx = -1
+    while True:
+        ret, frame = cap.read()
+        idx += 1
+        if not ret:
+            break
+        bb = by_frame.get(idx)
+        if bb is None:
+            continue
+        x1, y1, x2, y2 = bb
+        crop = frame[max(y1, 0):y2, max(x1, 0):x2]
+        if crop.size:
+            cv2.imwrite(os.path.join(out_dir, f"{idx:04d}.jpg"), crop)
+            total += 1
+    cap.release()
+    return total
+
+
+def stage_crop(split=None, dia_ids=None, workers=None):
+    import multiprocessing as mp
 
     bbox = pd.read_csv(BBOX_CSV)
     splits = [split] if split else SPLITS
+    jobs = []
     for sp in splits:
         sub = bbox[bbox["Split"] == sp]
         if dia_ids:
             sub = sub[sub["Dialogue ID"].isin(dia_ids)]
-        total = 0
         for (dia, utt), g in sub.groupby(["Dialogue ID", "Utterance ID"]):
             vid = os.path.join(
                 REALIGNED, sp, "videos", _dia_dir(dia), f"dia{dia}_utt{utt}.mp4"
             )
-            if not os.path.exists(vid):
-                continue
             out_dir = os.path.join(FACES, sp, _dia_dir(dia), _utt_dir(utt))
-            os.makedirs(out_dir, exist_ok=True)
-            existing = [f for f in os.listdir(out_dir) if f.endswith(".jpg")]
-            if existing:
-                total += len(existing)
-                continue
-            by_frame = {
-                int(r["Frame Number"]): (
-                    int(r["X Left"]), int(r["Y Top"]),
-                    int(r["X Right"]), int(r["Y Bottom"]),
-                )
-                for _, r in g.iterrows()
-            }
-            cap = cv2.VideoCapture(vid)
-            idx = -1
-            while True:
-                ret, frame = cap.read()
-                idx += 1
-                if not ret:
-                    break
-                bb = by_frame.get(idx)
-                if bb is None:
-                    continue
-                x1, y1, x2, y2 = bb
-                crop = frame[max(y1, 0):y2, max(x1, 0):x2]
-                if crop.size:
-                    cv2.imwrite(os.path.join(out_dir, f"{idx:04d}.jpg"), crop)
-                    total += 1
-            cap.release()
-        log(f"crop {sp}: {total} crops")
+            rows = [(int(r["Frame Number"]), int(r["X Left"]), int(r["Y Top"]),
+                     int(r["X Right"]), int(r["Y Bottom"]))
+                    for _, r in g.iterrows()]
+            jobs.append((vid, out_dir, rows))
+
+    todo = [j for j in jobs
+            if not (os.path.isdir(j[1]) and
+                    any(f.endswith(".jpg") for f in os.listdir(j[1])))]
+    log(f"crop: {len(jobs)} utterances total, {len(todo)} to do")
+
+    nw = workers or min(os.cpu_count() or 4, 12)
+    log(f"crop: using {nw} workers")
+    total = 0
+    with mp.Pool(nw) as pool:
+        for i, n in enumerate(pool.imap_unordered(_crop_one, todo, chunksize=4)):
+            total += n
+            if (i + 1) % 200 == 0:
+                log(f"crop progress: {i+1}/{len(todo)} ({total} crops so far)")
+    log(f"crop done: {total} crops written")
 
 
 # ------------------------------------------------------------------ stage 5
@@ -517,6 +568,8 @@ def main():
                     help="limit to these dialogue ids (smoke test)")
     ap.add_argument("--method", default="geom")
     ap.add_argument("--max-utts", type=int, default=None)
+    ap.add_argument("--workers", type=int, default=None,
+                    help="parallel worker processes (default: cpu_count, capped at 12)")
     args = ap.parse_args()
 
     if args.stage in ("download", "all"):
@@ -524,9 +577,9 @@ def main():
     if args.stage in ("csvs", "all"):
         stage_csvs()
     if args.stage in ("assemble", "all"):
-        stage_assemble(args.split, args.dia)
+        stage_assemble(args.split, args.dia, args.workers)
     if args.stage in ("crop", "all"):
-        stage_crop(args.split, args.dia)
+        stage_crop(args.split, args.dia, args.workers)
     if args.stage in ("features", "all"):
         stage_features(args.split, args.method, args.max_utts)
     if args.stage in ("hsemotion", "all"):
