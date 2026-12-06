@@ -362,11 +362,156 @@ def stage_features(split=None, method="geom", max_utts=None):
         log(f"features {sp}: {len(rows)} utterances -> {out}")
 
 
+# ------------------------------------------------------------------ stage 6
+HSEM_ONNX_URL = (
+    "https://raw.githubusercontent.com/sgimayank/06Dec/main/"
+    "SWE_models/enet_b0_8_best_vgaf_embed.onnx"
+)
+HSEM_ONNX = os.path.join(ROOT, "enet_b0_8_best_vgaf_embed.onnx")
+HSEM_OUT = os.path.join(FEATS, "hsemotion")
+N_HSEM_FRAMES = 16
+HSEM_CLASSES = ["Anger", "Contempt", "Disgust", "Fear",
+                "Happiness", "Neutral", "Sadness", "Surprise"]
+
+
+def _hsem_preprocess(img):
+    import cv2
+    img = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
+    img = cv2.resize(img, (224, 224)).astype(np.float32) / 255.0
+    mean = np.array([0.485, 0.456, 0.406])
+    std = np.array([0.229, 0.224, 0.225])
+    img = (img - mean) / std
+    return img.transpose(2, 0, 1).astype(np.float32)
+
+
+def stage_hsemotion(split=None, dia_ids=None):
+    """Deep visual features via modified HSEmotion ONNX (1280-d embedding +
+    8 emotion probs per frame). Per-utterance vector: emb mean+std (2560) +
+    probs mean+max (16) = 2576-d. Resumable per dialogue shard."""
+    import glob
+
+    import cv2
+    import onnxruntime as ort
+
+    os.makedirs(HSEM_OUT, exist_ok=True)
+    if not os.path.exists(HSEM_ONNX):
+        log(f"downloading HSEmotion onnx (16 MB) -> {HSEM_ONNX}")
+        urllib.request.urlretrieve(HSEM_ONNX_URL, HSEM_ONNX)
+
+    sess = ort.InferenceSession(HSEM_ONNX, providers=["CPUExecutionProvider"])
+
+    splits = [split] if split else SPLITS
+    for sp in splits:
+        base = os.path.join(FACES, sp)
+        if not os.path.isdir(base):
+            log(f"{sp}: no crops at {base} — run crop stage first")
+            continue
+        dias = sorted(d for d in os.listdir(base) if d.isdigit())
+        if dia_ids:
+            dias = [d for d in dias if int(d) in dia_ids]
+        total_utts = 0
+        for d in dias:
+            dia = int(d)
+            shard = os.path.join(HSEM_OUT, sp, f"{dia:04d}.npz")
+            if os.path.exists(shard):
+                total_utts += len(np.load(shard)["utt_id"])
+                continue
+            rows = []
+            for utt_dir in sorted(os.listdir(os.path.join(base, d))):
+                utt_path = os.path.join(base, d, utt_dir)
+                if not os.path.isdir(utt_path):
+                    continue
+                crops = sorted(glob.glob(os.path.join(utt_path, "*.jpg")))
+                if not crops:
+                    continue
+                idxs = np.linspace(0, len(crops) - 1,
+                                   min(N_HSEM_FRAMES, len(crops))).astype(int)
+                batch = []
+                for ci in idxs:
+                    img = cv2.imread(crops[ci])
+                    if img is not None and img.size:
+                        batch.append(_hsem_preprocess(img))
+                if not batch:
+                    continue
+                x = np.stack(batch)
+                probs_l, embs_l = [], []
+                for i in range(0, len(x), 16):
+                    outs = sess.run(None, {"input": x[i:i + 16]})
+                    probs_l.append(outs[0])
+                    embs_l.append(outs[1])
+                P = np.concatenate(probs_l)
+                E = np.concatenate(embs_l)
+                # softmax logits -> probs
+                P = np.exp(P - P.max(1, keepdims=True))
+                P = P / P.sum(1, keepdims=True)
+                feat = np.concatenate([
+                    E.mean(0), E.std(0), P.mean(0), P.max(0),
+                ]).astype(np.float32)
+                rows.append({"utt_id": int(utt_dir), "feat": feat,
+                             "n_crops": len(crops)})
+            if rows:
+                os.makedirs(os.path.dirname(shard), exist_ok=True)
+                np.savez_compressed(
+                    shard,
+                    utt_id=np.array([r["utt_id"] for r in rows]),
+                    feat=np.stack([r["feat"] for r in rows]),
+                    n_crops=np.array([r["n_crops"] for r in rows]),
+                )
+            total_utts += len(rows)
+        log(f"hsemotion {sp}: {total_utts} utterances")
+
+
+def stage_hsem_merge(split=None):
+    """Merge per-dialogue shards + labels -> SWE_hsemotion_{split}.npz."""
+    import glob
+
+    splits = [split] if split else SPLITS
+    for sp in splits:
+        shards = sorted(glob.glob(os.path.join(HSEM_OUT, sp, "*.npz")))
+        if not shards:
+            log(f"{sp}: no shards — run hsemotion stage first")
+            continue
+        emo = pd.read_csv(os.path.join(CSV_DIR, f"realigned_{sp}_sent_emo.csv"))
+        recs = []
+        for sh in shards:
+            dia = int(os.path.basename(sh)[:4])
+            z = np.load(sh)
+            for i in range(len(z["utt_id"])):
+                utt = int(z["utt_id"][i])
+                row = emo[(emo["Dialogue_ID"] == dia) &
+                          (emo["Utterance_ID"] == utt)]
+                if row.empty:
+                    continue
+                recs.append({
+                    "dia_id": dia, "utt_id": utt,
+                    "orig_utt_id": int(row["Original Utterance_ID"].iloc[0]),
+                    "emotion": row["Emotion"].iloc[0],
+                    "speaker": row["Speaker"].iloc[0],
+                    "feat": z["feat"][i],
+                    "n_crops": int(z["n_crops"][i]),
+                })
+        out = os.path.join(FEATS, f"SWE_hsemotion_{sp}.npz")
+        np.savez_compressed(
+            out,
+            split=np.array([sp] * len(recs)),
+            dia_id=np.array([r["dia_id"] for r in recs]),
+            utt_id=np.array([r["utt_id"] for r in recs]),
+            orig_utt_id=np.array([r["orig_utt_id"] for r in recs]),
+            emotion=np.array([r["emotion"] for r in recs]),
+            speaker=np.array([r["speaker"] for r in recs]),
+            feat=np.stack([r["feat"] for r in recs]),
+            n_crops=np.array([r["n_crops"] for r in recs]),
+            classes=np.array(HSEM_CLASSES),
+        )
+        log(f"merge {sp}: {len(recs)} utterances -> {out} "
+            f"({os.path.getsize(out)/1e6:.1f} MB)")
+
+
 # ------------------------------------------------------------------ main
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("stage", choices=["download", "csvs", "assemble", "crop",
-                                      "features", "all"])
+                                      "features", "hsemotion", "hsem_merge", "all"])
     ap.add_argument("--split", choices=SPLITS, default=None)
     ap.add_argument("--dia", type=int, nargs="*", default=None,
                     help="limit to these dialogue ids (smoke test)")
@@ -384,6 +529,10 @@ def main():
         stage_crop(args.split, args.dia)
     if args.stage in ("features", "all"):
         stage_features(args.split, args.method, args.max_utts)
+    if args.stage in ("hsemotion", "all"):
+        stage_hsemotion(args.split, args.dia)
+    if args.stage in ("hsem_merge", "all"):
+        stage_hsem_merge(args.split)
 
 
 if __name__ == "__main__":
