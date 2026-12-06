@@ -71,6 +71,7 @@ ALT_FPS_DIAS = {
     "dev": {88},
     "test": {184},
 }
+CROP_STRIDE = 5  # keep every 5th frame ~= 4.8-5 fps (~200 ms)
 MAIN_FPS = 24000 / 1001
 ALT_FPS = 25.0
 
@@ -278,6 +279,8 @@ def _crop_one(job):
         idx += 1
         if not ret:
             break
+        if idx % CROP_STRIDE != 0:
+            continue  # ~5 fps sampling: keep every 5th frame (~200 ms)
         bb = by_frame.get(idx)
         if bb is None:
             continue
@@ -464,7 +467,8 @@ HSEM_ONNX_URL = (
 )
 HSEM_ONNX = os.path.join(ROOT, "enet_b0_8_best_vgaf_embed.onnx")
 HSEM_OUT = os.path.join(FEATS, "hsemotion")
-N_HSEM_FRAMES = 16
+N_HSEM_FRAMES = 16  # legacy constant, unused after sparse-crop switch
+HSEM_MAX_FRAMES = 64  # cap frames per utterance at ~5fps (covers ~13 s)
 HSEM_CLASSES = ["Anger", "Contempt", "Disgust", "Fear",
                 "Happiness", "Neutral", "Sadness", "Surprise"]
 
@@ -519,8 +523,9 @@ def stage_hsemotion(split=None, dia_ids=None):
                 crops = sorted(glob.glob(os.path.join(utt_path, "*.jpg")))
                 if not crops:
                     continue
-                idxs = np.linspace(0, len(crops) - 1,
-                                   min(N_HSEM_FRAMES, len(crops))).astype(int)
+                # crops are already sparse (~5 fps) — use ALL frames,
+                # capped at HSEM_MAX_FRAMES to bound inference cost
+                idxs = list(range(len(crops)))[:HSEM_MAX_FRAMES]
                 batch = []
                 for ci in idxs:
                     img = cv2.imread(crops[ci])
