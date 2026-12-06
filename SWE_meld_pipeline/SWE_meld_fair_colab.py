@@ -526,10 +526,12 @@ def stage_hsemotion(split=None, dia_ids=None, batch_size=128):
             shard = os.path.join(HSEM_OUT, sp, f"{dia:04d}.npz")
             if os.path.exists(shard):
                 z = np.load(shard)
-                total_utts += len(z["utt_id"])
-                total_frames += int(z["offsets"][-1])
-                prog.tick()
-                continue
+                if "offsets" in z.files:
+                    total_utts += len(z["utt_id"])
+                    total_frames += int(z["offsets"][-1])
+                    prog.tick()
+                    continue
+                os.remove(shard)  # stale pre-redesign shard (pooled format)
             utt_dirs = sorted(
                 ud for ud in os.listdir(os.path.join(base, d))
                 if os.path.isdir(os.path.join(base, d, ud)))
