@@ -145,7 +145,8 @@ def _assemble_one(job):
             cmd = [
                 "ffmpeg", "-y", "-threads", "1", "-i", src,
                 "-ss", f"{start_ts}", "-to", f"{end_ts}",
-                "-c:v", "libx264", "-ac", "2", "-c:a", "aac",
+                "-c:v", "libx264", "-preset", "ultrafast",
+                "-ac", "2", "-c:a", "aac",
                 "-b:a", "127k", "-r", f"{fps}", tmpv,
             ]
             if subprocess.call(cmd, stdout=subprocess.DEVNULL,
@@ -156,7 +157,8 @@ def _assemble_one(job):
     if n:
         cmd = [
             "ffmpeg", "-y", "-threads", "1", "-f", "concat", "-safe", "0",
-            "-i", list_path, "-c:v", "libx264", "-ac", "2", "-c:a", "aac",
+            "-i", list_path, "-c:v", "libx264", "-preset", "ultrafast",
+            "-ac", "2", "-c:a", "aac",
             "-b:a", "127k", "-r", f"{fps}", out_path,
         ]
         ok = subprocess.call(cmd, stdout=subprocess.DEVNULL,
