@@ -647,23 +647,18 @@ def stage_hsem_merge(split=None):
 HOLI_OUT = os.path.join(FEATS, "holistic")
 HOLI_MAX_PERSONS = 4
 HOLI_MODELS = {
-    "pose": ("pose_landmarker_heavy.task",
+    "pose": ("pose_landmarker_lite.task",
              "https://storage.googleapis.com/mediapipe-models/pose_landmarker/"
-             "pose_landmarker_heavy/float16/latest/pose_landmarker_heavy.task"),
+             "pose_landmarker_lite/float16/latest/pose_landmarker_lite.task"),
     "face": ("face_landmarker.task",
              "https://storage.googleapis.com/mediapipe-models/face_landmarker/"
              "face_landmarker/float16/1/face_landmarker.task"),
-    "hand": ("hand_landmarker.task",
-             "https://storage.googleapis.com/mediapipe-models/hand_landmarker/"
-             "hand_landmarker/float16/latest/hand_landmarker.task"),
 }
-HOLI_WRISTS = (15, 16)  # pose landmark indices: left wrist, right wrist
-HOLI_VIS_MIN = 0.5      # min wrist visibility to seed a hand crop
-HOLI_HAND_GATE = 0.15   # max normalized wrist-to-handwrist distance
 HOLI_POSE_STRIDE = 2    # run pose every 2nd frame (body motion is slow)
 HOLI_FACE_STRIDE = 2    # run face mesh every 2nd frame
-# hands run EVERY frame, seeded from the most recent pose result -
-# staleness is at most one stride interval (~42ms at 24fps)
+# channels: pose-lite stick figure (33 kpts incl. wrists) + dense face mesh.
+# hand finger articulation deliberately dropped - wrist trajectories in the
+# pose output already carry the gesture-level emotion signal
 
 _HOLI = {}
 
@@ -686,21 +681,18 @@ def _holi_init():
         face = mpv.FaceLandmarker.create_from_options(mpv.FaceLandmarkerOptions(
             base_options=mpp.BaseOptions(model_asset_path=os.path.join(ROOT, HOLI_MODELS["face"][0]), **kw),
             running_mode=mpv.RunningMode.VIDEO, num_faces=1))
-        hand = mpv.HandLandmarker.create_from_options(mpv.HandLandmarkerOptions(
-            base_options=mpp.BaseOptions(model_asset_path=os.path.join(ROOT, HOLI_MODELS["hand"][0]), **kw),
-            running_mode=mpv.RunningMode.VIDEO, num_hands=2))
-        return pose, face, hand
+        return pose, face
 
     _HOLI["accel"] = "cpu"
     if os.environ.get("SWE_HOLI_GPU", "1") != "0":
         try:
             gpu_del = mpp.BaseOptions.Delegate.GPU
-            _HOLI["pose"], _HOLI["face"], _HOLI["hand"] = _build(gpu_del)
+            _HOLI["pose"], _HOLI["face"] = _build(gpu_del)
             _HOLI["accel"] = "gpu"
         except Exception as e:
             log(f"holistic: GPU delegate failed ({type(e).__name__}), using CPU")
     if "pose" not in _HOLI:
-        _HOLI["pose"], _HOLI["face"], _HOLI["hand"] = _build(None)
+        _HOLI["pose"], _HOLI["face"] = _build(None)
 
 
 def _lm_arr(lms):
@@ -708,9 +700,9 @@ def _lm_arr(lms):
 
 
 def _holistic_one(job):
-    """Worker: native-fps holistic extraction for ONE realigned utterance video.
-    Stores ALL detected persons' poses (assignment deferred), bbox-anchored
-    face mesh, and hands seeded from every sufficiently-visible wrist."""
+    """Worker: holistic extraction for ONE realigned utterance video.
+    Stores ALL detected persons' pose-lite skeletons (assignment deferred)
+    and the bbox-anchored dense face mesh, both at stride HOLI_*_STRIDE."""
     vid, out_path, bbox_rows = job
     if os.path.exists(out_path):
         return (1, 0)
@@ -734,8 +726,6 @@ def _holistic_one(job):
 
     frames, poses, pose_ns, faces, face_oks = [], [], [], [], []
     pose_fidx, face_fidx = [], []
-    _last_pose = (np.zeros((HOLI_MAX_PERSONS, 33, 4), np.float32), [])
-    h_frame, h_person, h_side, h_seed, h_lm = [], [], [], [], []
     idx = -1
     while True:
         ret, frame = cap.read()
@@ -748,8 +738,7 @@ def _holistic_one(job):
 
         frames.append(idx)
 
-        # pose: strided - body motion is slow, inference is the dominant cost.
-        # last pose result carries forward to seed hands on skipped frames.
+        # pose: strided - body motion is slow, inference is the dominant cost
         if idx % HOLI_POSE_STRIDE == 0:
             pose_arr = np.zeros((HOLI_MAX_PERSONS, 33, 4), np.float32)
             res = _HOLI["pose"].detect_for_video(mim, ts)
@@ -764,8 +753,6 @@ def _holistic_one(job):
             poses.append(pose_arr)
             pose_ns.append(nper)
             pose_fidx.append(idx)
-            _last_pose = (pose_arr.copy(), list(persons))
-        pose_arr, persons = _last_pose
 
         # face mesh, bbox-anchored (correct by construction), strided
         if idx % HOLI_FACE_STRIDE == 0:
@@ -792,47 +779,6 @@ def _holistic_one(job):
             face_oks.append(fok)
             face_fidx.append(idx)
 
-        # hands: seed at every sufficiently-visible wrist of every person,
-        # dedupe nearby seeds; store sparsely with person/side provenance
-        seeds = []
-        for pi, P in enumerate(persons):
-            for side_i, wi in enumerate(HOLI_WRISTS):
-                if pose_arr[pi, wi, 3] < HOLI_VIS_MIN:
-                    continue
-                wx, wy = float(P[wi, 0]), float(P[wi, 1])
-                if any(np.hypot(wx - sx, wy - sy) < 0.05 for sx, sy, _, _ in seeds):
-                    continue
-                seeds.append((wx, wy, pi, side_i))
-        face_scale = (bb[2] - bb[0]) / W if bb is not None else 0.0
-        for seed_i, (wx, wy, pi, side_i) in enumerate(seeds):
-            side = int(max(1.6 * face_scale * W if face_scale else 0,
-                           0.12 * max(W, H)))
-            cx, cy = wx * W, wy * H
-            hx1 = int(np.clip(cx - side, 0, W - 2)); hx2 = int(np.clip(cx + side, hx1 + 2, W))
-            hy1 = int(np.clip(cy - side, 0, H - 2)); hy2 = int(np.clip(cy + side, hy1 + 2, H))
-            hcrop = np.ascontiguousarray(rgb[hy1:hy2, hx1:hx2])
-            if hcrop.size == 0:
-                continue
-            # +seed_i ms: VIDEO mode needs strictly increasing timestamps
-            # even for multiple same-frame detections (1ms offset is
-            # negligible vs the ~42ms inter-frame gap)
-            hr = _HOLI["hand"].detect_for_video(
-                mp.Image(image_format=mp.ImageFormat.SRGB, data=hcrop), ts + seed_i)
-            if not hr.hand_landmarks:
-                continue
-            hw, hh = hx2 - hx1, hy2 - hy1
-            best_d, best_hd = 1e9, None
-            for hl in hr.hand_landmarks:
-                Hd = _lm_arr(hl)
-                Hd[:, 0] = (hx1 + Hd[:, 0] * hw) / W
-                Hd[:, 1] = (hy1 + Hd[:, 1] * hh) / H
-                dw = float(np.hypot(Hd[0, 0] - wx, Hd[0, 1] - wy))
-                if dw < best_d:
-                    best_d, best_hd = dw, Hd
-            if best_hd is not None and best_d < HOLI_HAND_GATE:
-                h_frame.append(idx); h_person.append(pi); h_side.append(side_i)
-                h_seed.append([wx, wy]); h_lm.append(best_hd)
-
     cap.release()
     _HOLI["ts_base"] = ts_base + int((idx + 2) * ms_per_frame) + 1000
     if not frames:
@@ -847,11 +793,6 @@ def _holistic_one(job):
         face=np.stack(faces).astype(np.float16) if faces else np.zeros((0, 478, 3), np.float16),
         face_frame_idx=np.array(face_fidx, dtype=np.int32),
         face_ok=np.array(face_oks, dtype=np.int8),
-        hand_frame=np.array(h_frame, dtype=np.int32),
-        hand_person=np.array(h_person, dtype=np.int8),
-        hand_side=np.array(h_side, dtype=np.int8),
-        hand_seed=np.array(h_seed, dtype=np.float16) if h_seed else np.zeros((0, 2), np.float16),
-        hand_lm=np.stack(h_lm).astype(np.float16) if h_lm else np.zeros((0, 21, 3), np.float16),
         video_w=W, video_h=H,
     )
     return (1, idx + 1)
