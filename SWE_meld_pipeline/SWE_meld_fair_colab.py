@@ -523,7 +523,7 @@ def stage_hsemotion(split=None, dia_ids=None):
                 crops = sorted(glob.glob(os.path.join(utt_path, "*.jpg")))
                 if not crops:
                     continue
-                # crops are already sparse (~5 fps) — use ALL frames,
+                # crops are already sparse (~5 fps)  -  use ALL frames,
                 # capped at HSEM_MAX_FRAMES to bound inference cost
                 idxs = list(range(len(crops)))[:HSEM_MAX_FRAMES]
                 batch = []
