@@ -3,7 +3,7 @@
 **Purpose**: complete handover for continuing this project in a new session.
 Read this first; it is the single source of truth for what exists, why, and what is next.
 
-**Last updated**: during the holistic extraction full run (train+dev+test in progress on Colab).
+**Last updated**: after holistic extraction completion; MediaPipe face-expression channel implementation added.
 
 ---
 
@@ -92,7 +92,7 @@ Arrays: `emb [F,1280] fp16`, `probs [F,8] fp16` (softmaxed), `frame_idx [F]`,
 `offsets` before indexing. Fix never delivered. **R2 upload status of hsemotion npz is
 UNCERTAIN — verify and upload if missing.**
 
-### 5.4 Holistic landmark extraction (IN PROGRESS — full run active)
+### 5.4 Holistic landmark extraction (EXTRACTION DONE — archive verification open)
 Per utterance npz in `features/holistic/{split}/diaXXXX/utt{N}.npz`:
 - `pose` [T2,4,33,4] fp16 — pose-LITE skeletons, up to 4 persons, stride 2, with
   `pose_frame_idx` and `pose_n` (person count per frame). x,y,z,visibility per keypoint.
@@ -104,11 +104,33 @@ Per utterance npz in `features/holistic/{split}/diaXXXX/utt{N}.npz`:
 - **Hand channel deliberately dropped** — wrist trajectories in pose carry the
   gesture-level signal; finger articulation was judged unnecessary for utterance-level ERC.
 - GPU delegation impossible (see gotcha 5); CPU with 8-12 workers.
-- Measured throughput: **63.9 frames/s aggregate** (vs 16.3 for the original heavy+native
-  config — 3.9×). Full run ETA ~1.7-3.4h. Resumable per utterance; safe to restart.
-- Validated on Modal smoke before production (64/64 frames, sensible detection rates).
+- Production completed 13,206/13,206 utterance npz files (train 9,658, dev 1,081,
+  test 2,467), ~841.5 MB, ~818,876 decoded frames, final measured throughput
+  **142.5 frames/s aggregate** on 8 CPU workers. Resumable per utterance.
+- Validated on Modal smoke before production and by sampled npz schema checks after production.
 
-After completion: archive `features/holistic/` to R2 (not yet done).
+**OPEN ISSUE**: archive/upload of `features/holistic/` as `SWE_meld_holistic_v1.tar`
+was started on Colab, but remote/local byte equality still must be confirmed before
+closing the runtime.
+
+### 5.5 MediaPipe face-expression channel (IMPLEMENTED — not yet run)
+`SWE_faceexpr_pipeline.py` extracts correct-speaker face-expression sequences from the
+full realigned videos using the same bbox-anchored crop logic as holistic:
+- `face` [T2,478,3] fp16 — dense mesh, full-frame normalized x/y.
+- `blendshapes` [T2,52] fp16 plus `blendshape_names` — MediaPipe/ARKit pseudo-expression
+  coefficients. These are **not true FACS action units**.
+- `face_transform` [T2,4,4] fp16 — raw canonical-to-observed transformation matrix;
+  this is authoritative.
+- `headpose_ypr` [T2,3] fp16 — convenience yaw/pitch/roll ZYX decomposition in radians;
+  sign/axis convention must be visually validated before publication use.
+- `face_ok`, `bs_ok`, `xform_ok`, `crop_xyxy`, `face_frame_idx`, `stride` — provenance and
+  validity flags.
+Default production settings: stride 2 (aligned with holistic face rows), 8 CPU workers,
+atomic per-utterance npz writes, resumable. A smoke test validates blendshape/transform
+presence before the full run. The first notebook prototype had a validation-only bug:
+`face_transform` is `[T,4,4]`, so `ndim == 3`, not 4; extraction outputs were valid.
+After extraction the script audits counts/schema, builds `SWE_meld_mediapipe_faceexpr_v1.tar`,
+and uploads to `meld/SWE_meld_mediapipe_faceexpr_v1.tar` when `--auto-upload` is used.
 
 ## 6. Design decisions (the why — do not relitigate without reason)
 
@@ -138,8 +160,9 @@ After completion: archive `features/holistic/` to R2 (not yet done).
 | channel | status | notes |
 |---|---|---|
 | V1 HSEmotion | DONE (archive pending verify) | static emotion-supervised |
-| geom landmarks (pose+face) | RUNNING | holistic stage |
-| V2 action units (py-feat) | not built | zero emotion supervision, Arm A |
+| geom landmarks (pose+face) | EXTRACTED | holistic stage; R2 byte-verify open |
+| face expression pseudo-AU (MediaPipe blendshapes+pose) | IMPLEMENTED | `SWE_faceexpr_pipeline.py`; not yet run/archived |
+| V2 action units (py-feat/LibreFace) | not built | zero emotion supervision candidate, Arm A |
 | V3 MARLIN | not built | video-native SSL face encoder, "WavLM for faces"; GPU |
 | V4 DFER-CLIP | not built | FERV39k checkpoint; temporal + emotion-supervised, domain-matched to TV/movies |
 | V5 head-motion trajectory | not built | pure pandas from bbox CSV, near-free, person-agnostic by construction |
@@ -149,21 +172,22 @@ No merge stage exists for holistic — assignment/pooling is a post-processing d
 
 ## 8. Immediate next steps (in order)
 
-1. **Monitor the holistic full run** (~1.7-3.4h from start; resumable). Progress line:
-   `[SWE] holistic: ~X% (n/13182)`.
-2. **When done: archive `features/holistic/` to R2** (tar + upload, pattern follows the
-   hsemotion/faces archives; R2 creds in earlier session history).
+1. **Confirm the holistic R2 byte-level upload verification** for
+   `meld/SWE_meld_holistic_v1.tar` before closing the runtime.
+2. **Run the MediaPipe face-expression channel**:
+   `python -u SWE_meld_pipeline/SWE_faceexpr_pipeline.py --workers 8 --stride 2 --auto-upload`.
+   It is resumable; archive target is `meld/SWE_meld_mediapipe_faceexpr_v1.tar`.
 3. **Verify hsemotion R2 upload**; fix the audit-cell offsets bug and upload if missing.
-4. **Build MARLIN stage** — natural next occupant of the T4 GPU. Design constraints
-   already decided (sec 6).
-5. Head-motion channel: nearly free, high value — pure CSV derivation.
-6. Begin pooling/probing experiments once 2+ channels are archived.
+4. Head-motion channel: nearly free, high value — pure CSV derivation.
+5. Decide whether the true-AU channel should use LibreFace 2.0 or a cleaner py-feat v1 path.
+6. MARLIN/DFER-CLIP remain later GPU channels; begin pooling/probing once enough channels are archived.
 
 ## 9. Key file inventory (Windows working dir + repo)
 
 ```
 SWE_meld_fair_colab.py     main pipeline driver (all stages)
 SWE_hsemotion_extract.py   hsemotion extraction (reference/standalone)
+SWE_faceexpr_pipeline.py   MediaPipe blendshape + face-transform extraction/archive/upload
 SWE_holistic_modal_test.py Modal smoke test for holistic
 SWE_holistic_smoke.py      earlier smoke utilities
 SWE_meld_download.py       MELD download helpers
