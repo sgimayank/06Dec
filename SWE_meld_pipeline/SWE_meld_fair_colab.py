@@ -709,6 +709,10 @@ def _holistic_one(job):
     H = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
     fps = cap.get(cv2.CAP_PROP_FPS) or 23.976
     ms_per_frame = 1000.0 / fps
+    # landmarker instances persist across jobs within a worker process, so
+    # timestamps must accumulate across videos - restarting at 0 violates
+    # VIDEO mode monotonicity on every job after the first
+    ts_base = _HOLI.get("ts_base", 0)
 
     frames, poses, pose_ns, faces, face_oks = [], [], [], [], []
     h_frame, h_person, h_side, h_seed, h_lm = [], [], [], [], []
@@ -718,7 +722,7 @@ def _holistic_one(job):
         idx += 1
         if not ret:
             break
-        ts = int(idx * ms_per_frame)
+        ts = ts_base + int(idx * ms_per_frame)
         rgb = np.ascontiguousarray(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
         mim = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb)
 
@@ -801,6 +805,7 @@ def _holistic_one(job):
                 h_seed.append([wx, wy]); h_lm.append(best_hd)
 
     cap.release()
+    _HOLI["ts_base"] = ts_base + int((idx + 2) * ms_per_frame) + 1000
     if not frames:
         return 0
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
