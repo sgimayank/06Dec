@@ -1,0 +1,389 @@
+"""SWE — MELD-FAIR pipeline, Colab edition.
+
+Self-contained re-implementation of the CPU stages of MELD-FAIR
+(github.com/knowledgetechnologyuhh/MELD-FAIR) that do NOT require TalkNet
+or ASR — the active-speaker bounding boxes and realignment timestamps are
+already published as CSVs and are downloaded directly from the repo.
+
+Stages (run in order, each is idempotent / resumable):
+
+  python SWE_meld_fair_colab.py download      # MELD.Raw.tar.gz + nested tars
+  python SWE_meld_fair_colab.py csvs          # fetch the 5 published CSVs
+  python SWE_meld_fair_colab.py assemble      # realigned mp4s (ffmpeg)
+  python SWE_meld_fair_colab.py crop          # speaker face crops (cv2)
+  python SWE_meld_fair_colab.py features      # visual features -> npz
+  python SWE_meld_fair_colab.py all           # everything
+
+Designed to run on a Colab VM (paths default to /content/meld_fair) but
+works on any Linux box with ~25 GB free disk.
+
+Key paths (override with env vars):
+  MELD_FAIR_ROOT   default /content/meld_fair
+  MELD_RAW_DIR     default $MELD_FAIR_ROOT/MELD.Raw
+"""
+
+import argparse
+import os
+import subprocess
+import sys
+import urllib.request
+
+import numpy as np
+import pandas as pd
+
+# ------------------------------------------------------------------ config
+ROOT = os.environ.get("MELD_FAIR_ROOT", "/content/meld_fair")
+RAW = os.environ.get("MELD_RAW_DIR", os.path.join(ROOT, "MELD.Raw"))
+CSV_DIR = os.path.join(ROOT, "csvs")
+REALIGNED = os.path.join(ROOT, "realigned")
+FACES = os.path.join(ROOT, "faces")
+FEATS = os.path.join(ROOT, "features")
+
+MELD_TAR_URL = (
+    "https://huggingface.co/datasets/declare-lab/MELD/resolve/main/MELD.Raw.tar.gz"
+)
+MELD_TAR = os.path.join(RAW, "..", "MELD.Raw.tar.gz")
+
+# raw split dir names inside MELD.Raw (verified against the tar listing)
+RAW_SPLIT_DIRS = {
+    "train": "train_splits",
+    "dev": "dev_splits_complete",
+    "test": "output_repeated_splits_test",
+}
+SPLITS = ["train", "dev", "test"]
+
+# MELD-FAIR published CSVs (raw.githubusercontent.com)
+CSV_BASE = "https://raw.githubusercontent.com/knowledgetechnologyuhh/MELD-FAIR/main/csvs"
+CSV_FILES = [
+    "MELD_video_realignment_timestamps.csv",
+    "MELD_active_speaker_face_bboxes.csv",
+    "realigned_train_sent_emo.csv",
+    "realigned_dev_sent_emo.csv",
+    "realigned_test_sent_emo.csv",
+]
+
+TS_CSV = os.path.join(CSV_DIR, "MELD_video_realignment_timestamps.csv")
+BBOX_CSV = os.path.join(CSV_DIR, "MELD_active_speaker_face_bboxes.csv")
+
+# from MELD-FAIR config.py
+ALT_FPS_DIAS = {
+    "train": {128, 203, 383, 517, 710, 967},
+    "dev": {88},
+    "test": {184},
+}
+MAIN_FPS = 24000 / 1001
+ALT_FPS = 25.0
+
+
+def log(msg):
+    print(f"[SWE] {msg}", flush=True)
+
+
+def _dia_dir(d):
+    return f"{int(d):04d}"
+
+
+def _utt_dir(u):
+    return f"{int(u):02d}"
+
+
+# ------------------------------------------------------------------ stage 1
+def stage_download():
+    os.makedirs(ROOT, exist_ok=True)
+    tar_path = os.path.abspath(MELD_TAR)
+    if not os.path.exists(tar_path):
+        log(f"downloading {MELD_TAR_URL}")
+        urllib.request.urlretrieve(MELD_TAR_URL, tar_path)
+    # top-level extract -> MELD.Raw/{train,dev,test}.tar.gz + csvs
+    if not os.path.isdir(RAW):
+        log("extracting top-level tar")
+        subprocess.run(["tar", "-xzf", tar_path, "-C", ROOT], check=True)
+    # nested per-split tars
+    for name in ("train", "dev", "test"):
+        nested = os.path.join(RAW, f"{name}.tar.gz")
+        marker = os.path.join(RAW, RAW_SPLIT_DIRS[name])
+        if os.path.exists(nested) and not os.path.isdir(marker):
+            log(f"extracting nested {name}.tar.gz")
+            subprocess.run(["tar", "-xzf", nested, "-C", RAW], check=True)
+    # sanity
+    for sp, d in RAW_SPLIT_DIRS.items():
+        p = os.path.join(RAW, d)
+        n = len([f for f in os.listdir(p) if f.endswith(".mp4")]) if os.path.isdir(p) else 0
+        log(f"{sp}: {n} mp4 in {d}")
+
+
+# ------------------------------------------------------------------ stage 2
+def stage_csvs():
+    os.makedirs(CSV_DIR, exist_ok=True)
+    for f in CSV_FILES:
+        dst = os.path.join(CSV_DIR, f)
+        if not os.path.exists(dst):
+            log(f"fetching {f}")
+            urllib.request.urlretrieve(f"{CSV_BASE}/{f}", dst)
+    log("csvs ready")
+
+
+# ------------------------------------------------------------------ stage 3
+def stage_assemble(split=None, dia_ids=None, workers_note=""):
+    """Assemble realigned videos. Sequential per dialogue; ~13k utterances."""
+    ts = pd.read_csv(TS_CSV)
+    splits = [split] if split else SPLITS
+    for sp in splits:
+        sub = ts[ts["Split"] == sp]
+        if dia_ids:
+            sub = sub[sub["Dialogue ID"].isin(dia_ids)]
+        raw_dir = os.path.join(RAW, RAW_SPLIT_DIRS[sp])
+        made = failed = 0
+        for (dia, utt), g in sub.groupby(["Dialogue ID", "Utterance ID"]):
+            dia_folder = os.path.join(REALIGNED, sp, "videos", _dia_dir(dia))
+            os.makedirs(dia_folder, exist_ok=True)
+            out_path = os.path.join(dia_folder, f"dia{dia}_utt{utt}.mp4")
+            if os.path.exists(out_path) and os.path.getsize(out_path) > 0:
+                made += 1
+                continue
+            fps = ALT_FPS if dia in ALT_FPS_DIAS.get(sp, set()) else MAIN_FPS
+            tmp_dir = os.path.join(dia_folder, "tmp")
+            os.makedirs(tmp_dir, exist_ok=True)
+            list_path = os.path.join(dia_folder, f"tmp_{dia}_{utt}.txt")
+            n = 0
+            with open(list_path, "w") as lst:
+                for _, r in g.iterrows():
+                    src = os.path.join(
+                        raw_dir,
+                        f"dia{int(r['Original Dialogue ID'])}_utt{int(r['Original Utterance ID'])}.mp4",
+                    )
+                    if not os.path.exists(src):
+                        continue
+                    tmpv = os.path.join(tmp_dir, f"v{n}.mp4")
+                    cmd = [
+                        "ffmpeg", "-y", "-i", src,
+                        "-ss", f"{r['Start Time']}", "-to", f"{r['End Time']}",
+                        "-c:v", "libx264", "-ac", "2", "-c:a", "aac",
+                        "-b:a", "127k", "-r", f"{fps}", tmpv,
+                    ]
+                    if subprocess.call(cmd, stdout=subprocess.DEVNULL,
+                                       stderr=subprocess.DEVNULL) == 0:
+                        lst.write(f"file '{tmpv}'\n")
+                        n += 1
+            if n == 0:
+                failed += 1
+                continue
+            cmd = [
+                "ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", list_path,
+                "-c:v", "libx264", "-ac", "2", "-c:a", "aac",
+                "-b:a", "127k", "-r", f"{fps}", out_path,
+            ]
+            ok = subprocess.call(cmd, stdout=subprocess.DEVNULL,
+                                 stderr=subprocess.DEVNULL) == 0
+            for f in os.listdir(tmp_dir):
+                os.remove(os.path.join(tmp_dir, f))
+            os.remove(list_path)
+            made += int(ok)
+            failed += int(not ok)
+        log(f"assemble {sp}: {made} videos ({failed} failed) {workers_note}")
+
+
+# ------------------------------------------------------------------ stage 4
+def stage_crop(split=None, dia_ids=None):
+    import cv2
+
+    bbox = pd.read_csv(BBOX_CSV)
+    splits = [split] if split else SPLITS
+    for sp in splits:
+        sub = bbox[bbox["Split"] == sp]
+        if dia_ids:
+            sub = sub[sub["Dialogue ID"].isin(dia_ids)]
+        total = 0
+        for (dia, utt), g in sub.groupby(["Dialogue ID", "Utterance ID"]):
+            vid = os.path.join(
+                REALIGNED, sp, "videos", _dia_dir(dia), f"dia{dia}_utt{utt}.mp4"
+            )
+            if not os.path.exists(vid):
+                continue
+            out_dir = os.path.join(FACES, sp, _dia_dir(dia), _utt_dir(utt))
+            os.makedirs(out_dir, exist_ok=True)
+            existing = [f for f in os.listdir(out_dir) if f.endswith(".jpg")]
+            if existing:
+                total += len(existing)
+                continue
+            by_frame = {
+                int(r["Frame Number"]): (
+                    int(r["X Left"]), int(r["Y Top"]),
+                    int(r["X Right"]), int(r["Y Bottom"]),
+                )
+                for _, r in g.iterrows()
+            }
+            cap = cv2.VideoCapture(vid)
+            idx = -1
+            while True:
+                ret, frame = cap.read()
+                idx += 1
+                if not ret:
+                    break
+                bb = by_frame.get(idx)
+                if bb is None:
+                    continue
+                x1, y1, x2, y2 = bb
+                crop = frame[max(y1, 0):y2, max(x1, 0):x2]
+                if crop.size:
+                    cv2.imwrite(os.path.join(out_dir, f"{idx:04d}.jpg"), crop)
+                    total += 1
+            cap.release()
+        log(f"crop {sp}: {total} crops")
+
+
+# ------------------------------------------------------------------ stage 5
+def stage_features(split=None, method="geom", max_utts=None):
+    """Extract per-utterance visual features from face crops -> npz.
+
+    method="geom": MediaPipe FaceMesh geometric descriptors (CPU-friendly,
+                   interpretable, emotion-relevant).
+    Output: features/SWE_visual_{method}_{split}.npz with keys
+      split, dia_id, utt_id, label, feat (float32 vector)
+    """
+    import cv2
+    import mediapipe as mp
+    import mediapipe.tasks.python.vision as mpv
+    import mediapipe.tasks.python as mpp
+    import glob
+
+    os.makedirs(FEATS, exist_ok=True)
+    # emotion labels from the realigned csvs (authoritative ordering)
+    emo_rows = []
+    for sp in ([split] if split else SPLITS):
+        emo_rows.append(pd.read_csv(os.path.join(CSV_DIR, f"realigned_{sp}_sent_emo.csv")))
+    emo_df = pd.concat(emo_rows, ignore_index=True)
+    emo_df["Split"] = np.concatenate(
+        [[sp] * len(pd.read_csv(os.path.join(CSV_DIR, f"realigned_{sp}_sent_emo.csv")))
+         for sp in ([split] if split else SPLITS)]
+    )
+
+    # FaceLandmarker via tasks API (bundled model downloaded once)
+    model_path = os.path.join(ROOT, "face_landmarker.task")
+    if not os.path.exists(model_path):
+        log("downloading face_landmarker.task (~30MB)")
+        urllib.request.urlretrieve(
+            "https://storage.googleapis.com/mediapipe-models/face_landmarker/"
+            "face_landmarker/float16/1/face_landmarker.task",
+            model_path,
+        )
+    opts = mpv.FaceLandmarkerOptions(
+        base_options=mpp.BaseOptions(model_asset_path=model_path),
+        running_mode=mpv.RunningMode.IMAGE,
+        num_faces=1,
+    )
+    landmarker = mpv.FaceLandmarker.create_from_options(opts)
+
+    # geometric feature indices on the 478-landmark mesh
+    LIP_OUTER = [61, 185, 40, 39, 37, 0, 267, 269, 270, 409, 291]
+    LIP_INNER = [78, 95, 88, 178, 87, 14, 317, 402, 318, 324, 308]
+    LEFT_EYE = [33, 7, 163, 144, 145, 153, 154, 155, 133, 173, 157, 158, 159, 160, 161, 246]
+    RIGHT_EYE = [263, 249, 390, 373, 374, 380, 381, 382, 362, 398, 384, 385, 386, 387, 388, 466]
+    LEFT_BROW = [70, 63, 105, 66, 107, 55, 65, 52, 53, 46]
+    RIGHT_BROW = [336, 296, 334, 293, 300, 283, 282, 295, 285, 417]
+    NOSE_TIP, CHIN, FOREHEAD = 1, 152, 10
+
+    def geom_feats(lm):
+        """lm: (478,3) normalized landmarks -> compact geometric vector."""
+        p = lambda i: np.array([lm[i].x, lm[i].y, lm[i].z])
+        def d(a, b):
+            return float(np.linalg.norm(p(a) - p(b)))
+        def mean_pair(idxs):
+            return float(np.mean([d(idxs[i], idxs[(i + 1) % len(idxs)])
+                                  for i in range(len(idxs))]))
+        feats = [
+            d(61, 291),          # lip aperture (outer)
+            d(78, 308),          # lip aperture (inner)
+            mean_pair(LIP_OUTER),
+            d(33, 263),          # eye distance
+            d(159, 386),         # eye openness L/R approx via landmarks
+            d(145, 374),
+            d(70, 300),          # brow spread
+            d(105, 334),
+            d(NOSE_TIP, CHIN),   # lower face length
+            d(FOREHEAD, NOSE_TIP),
+            float(lm[1].y - lm[152].y),   # head tilt proxy
+        ]
+        return feats
+
+    rows = []
+    splits = [split] if split else SPLITS
+    for sp in splits:
+        emo_sp = emo_df[emo_df["Split"] == sp]
+        utts = emo_sp[["Dialogue_ID", "Utterance_ID"]].drop_duplicates()
+        count = 0
+        for _, u in utts.iterrows():
+            dia, utt = int(u["Dialogue_ID"]), int(u["Utterance_ID"])
+            cdir = os.path.join(FACES, sp, _dia_dir(dia), _utt_dir(utt))
+            crops = sorted(glob.glob(os.path.join(cdir, "*.jpg")))
+            if not crops:
+                continue
+            # sample up to 16 frames evenly
+            idxs = np.linspace(0, len(crops) - 1, min(16, len(crops))).astype(int)
+            frame_feats = []
+            for ci in idxs:
+                img = cv2.imread(crops[ci])
+                if img is None:
+                    continue
+                img_rgb = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
+                mpimg = mp.Image(image_format=mp.ImageFormat.SRGB, data=img_rgb)
+                res = landmarker.detect(mpimg)
+                if res.face_landmarks:
+                    lm = res.face_landmarks[0]
+                    arr = np.array([[l.x, l.y, l.z] for l in lm])
+                    frame_feats.append(geom_feats(arr))
+            if not frame_feats:
+                continue
+            F = np.stack(frame_feats)  # (T, D)
+            agg = np.concatenate([
+                F.mean(0), F.std(0), F.max(0) - F.min(0),
+            ]).astype(np.float32)
+            lab = emo_sp[(emo_sp["Dialogue_ID"] == dia) &
+                         (emo_sp["Utterance_ID"] == utt)]["Emotion"].iloc[0]
+            rows.append({
+                "split": sp, "dia_id": dia, "utt_id": utt,
+                "emotion": lab, "feat": agg,
+                "n_frames": len(crops),
+            })
+            count += 1
+            if max_utts and count >= max_utts:
+                break
+        out = os.path.join(FEATS, f"SWE_visual_geom_{sp}.npz")
+        np.savez_compressed(
+            out,
+            split=np.array([r["split"] for r in rows]),
+            dia_id=np.array([r["dia_id"] for r in rows]),
+            utt_id=np.array([r["utt_id"] for r in rows]),
+            emotion=np.array([r["emotion"] for r in rows]),
+            feat=np.stack([r["feat"] for r in rows]),
+            n_frames=np.array([r["n_frames"] for r in rows]),
+        )
+        log(f"features {sp}: {len(rows)} utterances -> {out}")
+
+
+# ------------------------------------------------------------------ main
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("stage", choices=["download", "csvs", "assemble", "crop",
+                                      "features", "all"])
+    ap.add_argument("--split", choices=SPLITS, default=None)
+    ap.add_argument("--dia", type=int, nargs="*", default=None,
+                    help="limit to these dialogue ids (smoke test)")
+    ap.add_argument("--method", default="geom")
+    ap.add_argument("--max-utts", type=int, default=None)
+    args = ap.parse_args()
+
+    if args.stage in ("download", "all"):
+        stage_download()
+    if args.stage in ("csvs", "all"):
+        stage_csvs()
+    if args.stage in ("assemble", "all"):
+        stage_assemble(args.split, args.dia)
+    if args.stage in ("crop", "all"):
+        stage_crop(args.split, args.dia)
+    if args.stage in ("features", "all"):
+        stage_features(args.split, args.method, args.max_utts)
+
+
+if __name__ == "__main__":
+    main()
