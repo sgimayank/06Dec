@@ -643,11 +643,231 @@ def stage_hsem_merge(split=None):
             f"({os.path.getsize(out)/1e6:.1f} MB)")
 
 
+# ------------------------------------------------------- holistic landmarks
+HOLI_OUT = os.path.join(FEATS, "holistic")
+HOLI_MAX_PERSONS = 4
+HOLI_MODELS = {
+    "pose": ("pose_landmarker_heavy.task",
+             "https://storage.googleapis.com/mediapipe-models/pose_landmarker/"
+             "pose_landmarker_heavy/float16/latest/pose_landmarker_heavy.task"),
+    "face": ("face_landmarker.task",
+             "https://storage.googleapis.com/mediapipe-models/face_landmarker/"
+             "face_landmarker/float16/1/face_landmarker.task"),
+    "hand": ("hand_landmarker.task",
+             "https://storage.googleapis.com/mediapipe-models/hand_landmarker/"
+             "hand_landmarker/float16/latest/hand_landmarker.task"),
+}
+HOLI_WRISTS = (15, 16)  # pose landmark indices: left wrist, right wrist
+HOLI_VIS_MIN = 0.5      # min wrist visibility to seed a hand crop
+HOLI_HAND_GATE = 0.15   # max normalized wrist-to-handwrist distance
+
+_HOLI = {}
+
+
+def _holi_init():
+    """Per-process landmarker construction (objects are not picklable)."""
+    import importlib
+    mpv = importlib.import_module("mediapipe.tasks.python.vision")
+    mpp = importlib.import_module("mediapipe.tasks.python")
+    for kind, (fname, url) in HOLI_MODELS.items():
+        path = os.path.join(ROOT, fname)
+        if not os.path.exists(path):
+            urllib.request.urlretrieve(url, path)
+    _HOLI["mpv"] = mpv
+    _HOLI["pose"] = mpv.PoseLandmarker.create_from_options(mpv.PoseLandmarkerOptions(
+        base_options=mpp.BaseOptions(model_asset_path=os.path.join(ROOT, HOLI_MODELS["pose"][0])),
+        running_mode=mpv.RunningMode.VIDEO, num_poses=HOLI_MAX_PERSONS))
+    _HOLI["face"] = mpv.FaceLandmarker.create_from_options(mpv.FaceLandmarkerOptions(
+        base_options=mpp.BaseOptions(model_asset_path=os.path.join(ROOT, HOLI_MODELS["face"][0])),
+        running_mode=mpv.RunningMode.VIDEO, num_faces=1))
+    _HOLI["hand"] = mpv.HandLandmarker.create_from_options(mpv.HandLandmarkerOptions(
+        base_options=mpp.BaseOptions(model_asset_path=os.path.join(ROOT, HOLI_MODELS["hand"][0])),
+        running_mode=mpv.RunningMode.VIDEO, num_hands=2))
+
+
+def _lm_arr(lms):
+    return np.array([[l.x, l.y, l.z] for l in lms], dtype=np.float32)
+
+
+def _holistic_one(job):
+    """Worker: native-fps holistic extraction for ONE realigned utterance video.
+    Stores ALL detected persons' poses (assignment deferred), bbox-anchored
+    face mesh, and hands seeded from every sufficiently-visible wrist."""
+    vid, out_path, bbox_rows = job
+    if os.path.exists(out_path):
+        return 1
+    if not os.path.exists(vid):
+        return 0
+    import cv2
+    import mediapipe as mp
+    cv2.setNumThreads(1)
+    bbox = {int(fr): (int(x1), int(y1), int(x2), int(y2)) for
+            fr, x1, y1, x2, y2 in bbox_rows}
+
+    cap = cv2.VideoCapture(vid)
+    W = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
+    H = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
+    fps = cap.get(cv2.CAP_PROP_FPS) or 23.976
+    ms_per_frame = 1000.0 / fps
+
+    frames, poses, pose_ns, faces, face_oks = [], [], [], [], []
+    h_frame, h_person, h_side, h_seed, h_lm = [], [], [], [], []
+    idx = -1
+    while True:
+        ret, frame = cap.read()
+        idx += 1
+        if not ret:
+            break
+        ts = int(idx * ms_per_frame)
+        rgb = np.ascontiguousarray(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
+        mim = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb)
+
+        pose_arr = np.zeros((HOLI_MAX_PERSONS, 33, 4), np.float32)
+        res = _HOLI["pose"].detect_for_video(mim, ts)
+        nper = min(len(res.pose_landmarks), HOLI_MAX_PERSONS) if res.pose_landmarks else 0
+        persons = []
+        for pi in range(nper):
+            lms = res.pose_landmarks[pi]
+            P = _lm_arr(lms)
+            vis = np.array([[getattr(l, "visibility", 1.0)] for l in lms], dtype=np.float32)
+            pose_arr[pi] = np.concatenate([P, vis], axis=1)
+            persons.append(P)
+        frames.append(idx)
+        poses.append(pose_arr)
+        pose_ns.append(nper)
+
+        # face mesh, bbox-anchored (correct by construction)
+        face_arr = np.zeros((478, 3), np.float32)
+        fok = 0
+        bb = bbox.get(idx)
+        if bb is not None:
+            x1, y1, x2, y2 = bb
+            bw, bh = x2 - x1, y2 - y1
+            ex1 = max(0, int(x1 - 0.25 * bw)); ex2 = min(W, int(x2 + 0.25 * bw))
+            ey1 = max(0, int(y1 - 0.25 * bh)); ey2 = min(H, int(y2 + 0.25 * bh))
+            crop = np.ascontiguousarray(rgb[ey1:ey2, ex1:ex2])
+            if crop.size:
+                fr = _HOLI["face"].detect_for_video(
+                    mp.Image(image_format=mp.ImageFormat.SRGB, data=crop), ts)
+                if fr.face_landmarks:
+                    F = _lm_arr(fr.face_landmarks[0])
+                    cw, ch = ex2 - ex1, ey2 - ey1
+                    F[:, 0] = (ex1 + F[:, 0] * cw) / W
+                    F[:, 1] = (ey1 + F[:, 1] * ch) / H
+                    face_arr = F
+                    fok = 1
+        faces.append(face_arr)
+        face_oks.append(fok)
+
+        # hands: seed at every sufficiently-visible wrist of every person,
+        # dedupe nearby seeds; store sparsely with person/side provenance
+        seeds = []
+        for pi, P in enumerate(persons):
+            for side_i, wi in enumerate(HOLI_WRISTS):
+                if pose_arr[pi, wi, 3] < HOLI_VIS_MIN:
+                    continue
+                wx, wy = float(P[wi, 0]), float(P[wi, 1])
+                if any(np.hypot(wx - sx, wy - sy) < 0.05 for sx, sy, _, _ in seeds):
+                    continue
+                seeds.append((wx, wy, pi, side_i))
+        face_scale = (bb[2] - bb[0]) / W if bb is not None else 0.0
+        for seed_i, (wx, wy, pi, side_i) in enumerate(seeds):
+            side = int(max(1.6 * face_scale * W if face_scale else 0,
+                           0.12 * max(W, H)))
+            cx, cy = wx * W, wy * H
+            hx1 = int(np.clip(cx - side, 0, W - 2)); hx2 = int(np.clip(cx + side, hx1 + 2, W))
+            hy1 = int(np.clip(cy - side, 0, H - 2)); hy2 = int(np.clip(cy + side, hy1 + 2, H))
+            hcrop = np.ascontiguousarray(rgb[hy1:hy2, hx1:hx2])
+            if hcrop.size == 0:
+                continue
+            # +seed_i ms: VIDEO mode needs strictly increasing timestamps
+            # even for multiple same-frame detections (1ms offset is
+            # negligible vs the ~42ms inter-frame gap)
+            hr = _HOLI["hand"].detect_for_video(
+                mp.Image(image_format=mp.ImageFormat.SRGB, data=hcrop), ts + seed_i)
+            if not hr.hand_landmarks:
+                continue
+            hw, hh = hx2 - hx1, hy2 - hy1
+            best_d, best_hd = 1e9, None
+            for hl in hr.hand_landmarks:
+                Hd = _lm_arr(hl)
+                Hd[:, 0] = (hx1 + Hd[:, 0] * hw) / W
+                Hd[:, 1] = (hy1 + Hd[:, 1] * hh) / H
+                dw = float(np.hypot(Hd[0, 0] - wx, Hd[0, 1] - wy))
+                if dw < best_d:
+                    best_d, best_hd = dw, Hd
+            if best_hd is not None and best_d < HOLI_HAND_GATE:
+                h_frame.append(idx); h_person.append(pi); h_side.append(side_i)
+                h_seed.append([wx, wy]); h_lm.append(best_hd)
+
+    cap.release()
+    if not frames:
+        return 0
+    os.makedirs(os.path.dirname(out_path), exist_ok=True)
+    np.savez_compressed(
+        out_path,
+        frame_idx=np.array(frames, dtype=np.int32),
+        pose=np.stack(poses).astype(np.float16),
+        pose_n=np.array(pose_ns, dtype=np.int8),
+        face=np.stack(faces).astype(np.float16),
+        face_ok=np.array(face_oks, dtype=np.int8),
+        hand_frame=np.array(h_frame, dtype=np.int32),
+        hand_person=np.array(h_person, dtype=np.int8),
+        hand_side=np.array(h_side, dtype=np.int8),
+        hand_seed=np.array(h_seed, dtype=np.float16) if h_seed else np.zeros((0, 2), np.float16),
+        hand_lm=np.stack(h_lm).astype(np.float16) if h_lm else np.zeros((0, 21, 3), np.float16),
+        video_w=W, video_h=H,
+    )
+    return 1
+
+
+def stage_holistic(split=None, dia_ids=None, workers=None):
+    """Native-fps holistic landmark extraction over realigned utterance videos.
+    Parallel across utterances; resumable per utterance npz."""
+    import multiprocessing as mp
+
+    bbox = pd.read_csv(BBOX_CSV)
+    splits = [split] if split else SPLITS
+    jobs = []
+    for sp in splits:
+        sub = bbox[bbox["Split"] == sp]
+        if dia_ids:
+            sub = sub[sub["Dialogue ID"].isin(dia_ids)]
+        for (dia, utt), g in sub.groupby(["Dialogue ID", "Utterance ID"]):
+            vid = os.path.join(
+                REALIGNED, sp, "videos", _dia_dir(dia), f"dia{dia}_utt{utt}.mp4")
+            out = os.path.join(HOLI_OUT, sp, _dia_dir(dia), f"utt{utt}.npz")
+            rows = [(int(r["Frame Number"]), int(r["X Left"]), int(r["Y Top"]),
+                     int(r["X Right"]), int(r["Y Bottom"])) for _, r in g.iterrows()]
+            jobs.append((vid, out, rows))
+
+    todo = [j for j in jobs if not os.path.exists(j[1]) and os.path.exists(j[0])]
+    log(f"holistic: {len(jobs)} utterances total, {len(todo)} to do")
+    if not todo:
+        return
+    for kind, (fname, url) in HOLI_MODELS.items():
+        path = os.path.join(ROOT, fname)
+        if not os.path.exists(path):
+            log(f"downloading {fname}")
+            urllib.request.urlretrieve(url, path)
+
+    nw = workers or min(os.cpu_count() or 4, 12)
+    log(f"holistic: using {nw} workers")
+    prog = _ProgressReporter(len(todo), "holistic").start()
+    done = 0
+    with mp.Pool(nw, initializer=_holi_init) as pool:
+        for n in pool.imap_unordered(_holistic_one, todo, chunksize=1):
+            done += n
+            prog.tick()
+    prog.finish()
+    log(f"holistic done: {done} utterances extracted")
+
+
 # ------------------------------------------------------------------ main
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("stage", choices=["download", "csvs", "assemble", "crop",
-                                      "features", "hsemotion", "hsem_merge", "all"])
+                                      "features", "hsemotion", "hsem_merge", "holistic", "all"])
     ap.add_argument("--split", choices=SPLITS, default=None)
     ap.add_argument("--dia", type=int, nargs="*", default=None,
                     help="limit to these dialogue ids (smoke test)")
@@ -671,6 +891,8 @@ def main():
         stage_hsemotion(args.split, args.dia)
     if args.stage in ("hsem_merge", "all"):
         stage_hsem_merge(args.split)
+    if args.stage in ("holistic", "all"):
+        stage_holistic(args.split, args.dia, args.workers)
 
 
 if __name__ == "__main__":
