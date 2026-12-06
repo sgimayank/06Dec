@@ -37,6 +37,7 @@ RAW_SPLIT_DIRS = {
     "dev": "dev_splits_complete",
     "test": "output_repeated_splits_test",
 }
+SPLITS = list(RAW_SPLIT_DIRS)
 # sanity floors — MELD has ~23.7k utterance clips total
 MIN_MP4 = {"train": 9000, "dev": 900, "test": 2000}
 
