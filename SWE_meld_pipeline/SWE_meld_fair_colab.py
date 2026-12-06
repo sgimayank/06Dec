@@ -483,10 +483,14 @@ def _hsem_preprocess(img):
     return img.transpose(2, 0, 1).astype(np.float32)
 
 
-def stage_hsemotion(split=None, dia_ids=None):
-    """Deep visual features via modified HSEmotion ONNX (1280-d embedding +
-    8 emotion probs per frame). Per-utterance vector: emb mean+std (2560) +
-    probs mean+max (16) = 2576-d. Resumable per dialogue shard."""
+def stage_hsemotion(split=None, dia_ids=None, batch_size=128):
+    """Per-frame deep visual features via modified HSEmotion ONNX.
+    GPU-batched flat inference across each whole dialogue; stores PER-FRAME
+    sequences in fp16 so pooling is deferred to experiment time.
+    Shard layout per dialogue npz:
+        utt_id [U] int32 | offsets [U+1] int64 | frame_idx [F] int32 |
+        emb [F,1280] fp16 | probs [F,8] fp16
+    Resumable per dialogue shard."""
     import glob
 
     import cv2
@@ -497,82 +501,105 @@ def stage_hsemotion(split=None, dia_ids=None):
         log(f"downloading HSEmotion onnx (16 MB) -> {HSEM_ONNX}")
         urllib.request.urlretrieve(HSEM_ONNX_URL, HSEM_ONNX)
 
-    sess = ort.InferenceSession(HSEM_ONNX, providers=["CPUExecutionProvider"])
+    avail = ort.get_available_providers()
+    prov = ["CUDAExecutionProvider", "CPUExecutionProvider"]         if "CUDAExecutionProvider" in avail else ["CPUExecutionProvider"]
+    sess = ort.InferenceSession(HSEM_ONNX, providers=prov)
+    used = sess.get_providers()[0]
+    log(f"hsemotion provider: {used}"
+        + (" (GPU)" if used.startswith("CUDA")
+           else " (CPU only - install onnxruntime-gpu for ~10x speedup)"))
+    inp_name = sess.get_inputs()[0].name
 
     splits = [split] if split else SPLITS
     for sp in splits:
         base = os.path.join(FACES, sp)
         if not os.path.isdir(base):
-            log(f"{sp}: no crops at {base} — run crop stage first")
+            log(f"{sp}: no crops at {base} - run crop stage first")
             continue
         dias = sorted(d for d in os.listdir(base) if d.isdigit())
         if dia_ids:
             dias = [d for d in dias if int(d) in dia_ids]
-        total_utts = 0
+        total_utts, total_frames = 0, 0
+        prog = _ProgressReporter(len(dias), f"hsemotion {sp} dialogues").start()
         for d in dias:
             dia = int(d)
             shard = os.path.join(HSEM_OUT, sp, f"{dia:04d}.npz")
             if os.path.exists(shard):
-                total_utts += len(np.load(shard)["utt_id"])
+                z = np.load(shard)
+                total_utts += len(z["utt_id"])
+                total_frames += int(z["offsets"][-1])
+                prog.tick()
                 continue
-            rows = []
-            for utt_dir in sorted(os.listdir(os.path.join(base, d))):
-                utt_path = os.path.join(base, d, utt_dir)
-                if not os.path.isdir(utt_path):
-                    continue
-                crops = sorted(glob.glob(os.path.join(utt_path, "*.jpg")))
-                if not crops:
-                    continue
-                # crops are already sparse (~5 fps)  -  use ALL frames,
-                # capped at HSEM_MAX_FRAMES to bound inference cost
-                idxs = list(range(len(crops)))[:HSEM_MAX_FRAMES]
-                batch = []
-                for ci in idxs:
-                    img = cv2.imread(crops[ci])
+            utt_dirs = sorted(
+                ud for ud in os.listdir(os.path.join(base, d))
+                if os.path.isdir(os.path.join(base, d, ud)))
+            tasks = []
+            for up, ud in enumerate(utt_dirs):
+                for pp in sorted(glob.glob(os.path.join(base, d, ud, "*.jpg"))):
+                    tasks.append((up, int(os.path.basename(pp)[:4]), pp))
+            acc = [[] for _ in utt_dirs]
+            for i in range(0, len(tasks), batch_size):
+                chunk = tasks[i:i + batch_size]
+                imgs, valid = [], []
+                for t, (_, _, pp) in enumerate(chunk):
+                    img = cv2.imread(pp)
                     if img is not None and img.size:
-                        batch.append(_hsem_preprocess(img))
-                if not batch:
+                        imgs.append(_hsem_preprocess(img))
+                        valid.append(t)
+                if not imgs:
                     continue
-                x = np.stack(batch)
-                probs_l, embs_l = [], []
-                for i in range(0, len(x), 16):
-                    outs = sess.run(None, {"input": x[i:i + 16]})
-                    probs_l.append(outs[0])
-                    embs_l.append(outs[1])
-                P = np.concatenate(probs_l)
-                E = np.concatenate(embs_l)
-                # softmax logits -> probs
-                P = np.exp(P - P.max(1, keepdims=True))
-                P = P / P.sum(1, keepdims=True)
-                feat = np.concatenate([
-                    E.mean(0), E.std(0), P.mean(0), P.max(0),
-                ]).astype(np.float32)
-                rows.append({"utt_id": int(utt_dir), "feat": feat,
-                             "n_crops": len(crops)})
-            if rows:
+                outs = sess.run(None, {inp_name: np.stack(imgs)})
+                logits, embs = np.asarray(outs[0]), np.asarray(outs[1])
+                if logits.ndim != 2 or logits.shape[1] != 8:
+                    logits, embs = embs, logits
+                pr = np.exp(logits - logits.max(1, keepdims=True))
+                pr /= pr.sum(1, keepdims=True)
+                for j, t in enumerate(valid):
+                    up, fi, _ = chunk[t]
+                    acc[up].append((fi, embs[j], pr[j]))
+            utt_ids, offsets, fidx, femb, fprob = [], [0], [], [], []
+            for up, ud in enumerate(utt_dirs):
+                items = sorted(acc[up])[:HSEM_MAX_FRAMES]
+                if not items:
+                    continue
+                utt_ids.append(int(ud))
+                for fi, e, pv in items:
+                    fidx.append(fi)
+                    femb.append(e)
+                    fprob.append(pv)
+                offsets.append(len(fidx))
+            if utt_ids:
                 os.makedirs(os.path.dirname(shard), exist_ok=True)
                 np.savez_compressed(
                     shard,
-                    utt_id=np.array([r["utt_id"] for r in rows]),
-                    feat=np.stack([r["feat"] for r in rows]),
-                    n_crops=np.array([r["n_crops"] for r in rows]),
+                    utt_id=np.array(utt_ids, dtype=np.int32),
+                    offsets=np.array(offsets, dtype=np.int64),
+                    frame_idx=np.array(fidx, dtype=np.int32),
+                    emb=np.stack(femb).astype(np.float16),
+                    probs=np.stack(fprob).astype(np.float16),
                 )
-            total_utts += len(rows)
-        log(f"hsemotion {sp}: {total_utts} utterances")
+            total_utts += len(utt_ids)
+            total_frames += len(fidx)
+            prog.tick()
+        prog.finish()
+        log(f"hsemotion {sp}: {total_utts} utterances, {total_frames} frames")
 
 
 def stage_hsem_merge(split=None):
-    """Merge per-dialogue shards + labels -> SWE_hsemotion_{split}.npz."""
+    """Merge per-dialogue shards + labels -> SWE_hsemotion_seq_{split}.npz.
+    Same per-frame concatenated layout as shards, plus per-utterance
+    metadata (emotion/speaker/orig_utt_id)."""
     import glob
 
     splits = [split] if split else SPLITS
     for sp in splits:
         shards = sorted(glob.glob(os.path.join(HSEM_OUT, sp, "*.npz")))
         if not shards:
-            log(f"{sp}: no shards — run hsemotion stage first")
+            log(f"{sp}: no shards - run hsemotion stage first")
             continue
         emo = pd.read_csv(os.path.join(CSV_DIR, f"realigned_{sp}_sent_emo.csv"))
-        recs = []
+        m_dia, m_utt, m_orig, m_emo, m_spk, m_off = [], [], [], [], [], [0]
+        fr_idx, fr_emb, fr_prob = [], [], []
         for sh in shards:
             dia = int(os.path.basename(sh)[:4])
             z = np.load(sh)
@@ -582,28 +609,35 @@ def stage_hsem_merge(split=None):
                           (emo["Utterance_ID"] == utt)]
                 if row.empty:
                     continue
-                recs.append({
-                    "dia_id": dia, "utt_id": utt,
-                    "orig_utt_id": int(row["Original Utterance_ID"].iloc[0]),
-                    "emotion": row["Emotion"].iloc[0],
-                    "speaker": row["Speaker"].iloc[0],
-                    "feat": z["feat"][i],
-                    "n_crops": int(z["n_crops"][i]),
-                })
-        out = os.path.join(FEATS, f"SWE_hsemotion_{sp}.npz")
+                s, e = int(z["offsets"][i]), int(z["offsets"][i + 1])
+                m_dia.append(dia)
+                m_utt.append(utt)
+                m_orig.append(int(row["Original Utterance_ID"].iloc[0]))
+                m_emo.append(row["Emotion"].iloc[0])
+                m_spk.append(row["Speaker"].iloc[0])
+                fr_idx.append(z["frame_idx"][s:e])
+                fr_emb.append(z["emb"][s:e])
+                fr_prob.append(z["probs"][s:e])
+                m_off.append(m_off[-1] + (e - s))
+        if not m_dia:
+            log(f"merge {sp}: nothing matched")
+            continue
+        out = os.path.join(FEATS, f"SWE_hsemotion_seq_{sp}.npz")
         np.savez_compressed(
             out,
-            split=np.array([sp] * len(recs)),
-            dia_id=np.array([r["dia_id"] for r in recs]),
-            utt_id=np.array([r["utt_id"] for r in recs]),
-            orig_utt_id=np.array([r["orig_utt_id"] for r in recs]),
-            emotion=np.array([r["emotion"] for r in recs]),
-            speaker=np.array([r["speaker"] for r in recs]),
-            feat=np.stack([r["feat"] for r in recs]),
-            n_crops=np.array([r["n_crops"] for r in recs]),
+            split=np.array([sp] * len(m_dia)),
+            dia_id=np.array(m_dia, dtype=np.int32),
+            utt_id=np.array(m_utt, dtype=np.int32),
+            orig_utt_id=np.array(m_orig, dtype=np.int32),
+            emotion=np.array(m_emo),
+            speaker=np.array(m_spk),
+            offsets=np.array(m_off, dtype=np.int64),
+            frame_idx=np.concatenate(fr_idx).astype(np.int32),
+            emb=np.concatenate(fr_emb).astype(np.float16),
+            probs=np.concatenate(fr_prob).astype(np.float16),
             classes=np.array(HSEM_CLASSES),
         )
-        log(f"merge {sp}: {len(recs)} utterances -> {out} "
+        log(f"merge {sp}: {len(m_dia)} utterances, {m_off[-1]} frames -> {out} "
             f"({os.path.getsize(out)/1e6:.1f} MB)")
 
 
