@@ -622,20 +622,48 @@ Counts in this v1 archive: train 9658, dev 1081, test 2467 = 13206 utterances.
 
 
 def _r2_credentials():
-    ak = os.environ.get("R2_AK")
-    sk = os.environ.get("R2_SK")
-    if not ak or not sk:
+    """Find R2 credentials without ever printing or logging their values.
+
+    Accepted names include both the compact SWE names and the numbered names used
+    by the older cloud_setup/r2_credentials.env tooling.
+    """
+    active = os.environ.get("R2_ACTIVE", "1")
+    candidate_pairs = [
+        ("R2_AK", "R2_SK"),
+        (f"R2_AK_{active}", f"R2_SK_{active}"),
+        ("R2_AK_1", "R2_SK_1"),
+        ("R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY"),
+        ("AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY"),
+    ]
+    pairs = []
+    for pair in candidate_pairs:
+        if pair not in pairs:
+            pairs.append(pair)
+
+    def colab_secret(name):
         try:
             from google.colab import userdata
-            ak = ak or userdata.get("R2_AK")
-            sk = sk or userdata.get("R2_SK")
+            return userdata.get(name)
         except Exception:
-            pass
-    if not ak:
+            return None
+
+    for getter in (os.environ.get, colab_secret):
+        for ak_name, sk_name in pairs:
+            ak, sk = getter(ak_name), getter(sk_name)
+            if ak and sk:
+                return ak, sk
+
+    if sys.stdin is not None and sys.stdin.isatty():
         ak = getpass.getpass("R2 access key ID: ")
-    if not sk:
         sk = getpass.getpass("R2 secret access key: ")
-    return ak, sk
+        return ak, sk
+
+    accepted = " or ".join(f"{a}/{s}" for a, s in pairs[:4])
+    raise RuntimeError(
+        "R2 credentials unavailable in this non-interactive subprocess. "
+        f"Set environment variables or Colab secrets named {accepted} before launch. "
+        "The local archive is already built; rerun with --archive-only after fixing credentials."
+    )
 
 
 def upload_archive(tar_path, size_bytes, auto_upload=False):

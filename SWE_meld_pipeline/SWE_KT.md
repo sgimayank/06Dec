@@ -51,6 +51,10 @@ per-frame sequences in fp16.**
    `landmark_projection_calculator` NORM_RECT warning.
 7. Colab VM disk (`/content/meld_fair`) is ephemeral — features must be archived to R2
    (or Drive) before session end.
+8. `getpass` inside a non-interactive notebook subprocess raises EOFError. For R2 uploads,
+   credentials must be present as environment variables or Colab secrets before launching
+   the subprocess. Accepted pairs: `R2_AK/R2_SK`, `R2_AK_1/R2_SK_1`,
+   `R2_ACCESS_KEY_ID/R2_SECRET_ACCESS_KEY` (or AWS-standard names).
 
 ## 4. Pipeline layout
 
