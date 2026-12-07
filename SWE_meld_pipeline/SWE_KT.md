@@ -3,7 +3,7 @@
 **Purpose**: complete handover for continuing this project in a new session.
 Read this first; it is the single source of truth for what exists, why, and what is next.
 
-**Last updated**: after holistic extraction completion; MediaPipe face-expression channel implementation added.
+**Last updated**: after MediaPipe face-expression extraction completion and full-corpus blendshape EDA.
 
 ---
 
@@ -117,24 +117,65 @@ Per utterance npz in `features/holistic/{split}/diaXXXX/utt{N}.npz`:
 was started on Colab, but remote/local byte equality still must be confirmed before
 closing the runtime.
 
-### 5.5 MediaPipe face-expression channel (IMPLEMENTED — not yet run)
-`SWE_faceexpr_pipeline.py` extracts correct-speaker face-expression sequences from the
+### 5.5 MediaPipe face-expression channel (DONE)
+`SWE_faceexpr_pipeline.py` extracted correct-speaker face-expression sequences from the
 full realigned videos using the same bbox-anchored crop logic as holistic:
 - `face` [T2,478,3] fp16 — dense mesh, full-frame normalized x/y.
 - `blendshapes` [T2,52] fp16 plus `blendshape_names` — MediaPipe/ARKit pseudo-expression
   coefficients. These are **not true FACS action units**.
 - `face_transform` [T2,4,4] fp16 — raw canonical-to-observed transformation matrix;
-  this is authoritative.
+  this is authoritative and is **not** supposed to be applied to the blendshapes.
 - `headpose_ypr` [T2,3] fp16 — convenience yaw/pitch/roll ZYX decomposition in radians;
   sign/axis convention must be visually validated before publication use.
 - `face_ok`, `bs_ok`, `xform_ok`, `crop_xyxy`, `face_frame_idx`, `stride` — provenance and
   validity flags.
-Default production settings: stride 2 (aligned with holistic face rows), 8 CPU workers,
-atomic per-utterance npz writes, resumable. A smoke test validates blendshape/transform
-presence before the full run. The first notebook prototype had a validation-only bug:
-`face_transform` is `[T,4,4]`, so `ndim == 3`, not 4; extraction outputs were valid.
-After extraction the script audits counts/schema, builds `SWE_meld_mediapipe_faceexpr_v1.tar`,
-and uploads to `meld/SWE_meld_mediapipe_faceexpr_v1.tar` when `--auto-upload` is used.
+Production settings/results: stride 2, 8 CPU workers, atomic per-utterance npz writes,
+resumable. Completed **13,206/13,206 utterances** (train 9,658, dev 1,081, test 2,467),
+776.6 MB feature data, final measured throughput **474 decoded frames/s**. Archive
+`SWE_meld_mediapipe_faceexpr_v1.tar` (0.81 GB) was uploaded and byte-verified at
+`meld/SWE_meld_mediapipe_faceexpr_v1.tar`.
+
+Important use semantics: rows with failed detection are zero-filled, so `bs_ok`/`face_ok`
+must be used for masking/interpolation. Convert fp16 to fp32 before analysis/training.
+The transformation matrix describes rigid canonical-to-observed face pose; it is useful
+for pose/geometry normalization and head-motion analysis but is not a missing
+preprocessing step for blendshapes.
+
+### 5.6 Face-expression exploratory data analysis (DONE, first full-corpus pass)
+`SWE_faceexpr_eda.py` streams the per-utterance npz files directly from the tar archive
+(no extraction copy needed) and computes distribution, temporal, artifact, spectral, and
+correlation diagnostics for the 52 blendshape channels. Outputs include:
+`SWE_faceexpr_eda_report.md`, per-channel CSV, all 1,326 pairwise correlations, npz arrays,
+AC waveform/spectrum/distribution/correlation/jump plots. Full results archived at
+`meld/SWE_meld_faceexpr_eda_v1.tar.gz` (1.0 MB, sha256
+`687128e7e63435826af7a1fdd5faf30622c25df91b16cf0123b3a625818eec83`).
+
+Key full-corpus measurements (13,206 files):
+- 406,840 sampled rows at effective ~12 Hz; 288,269 valid blendshape rows (**70.86%**).
+  Split validity: train 70.67%, dev 72.10%, test 71.00%.
+- 17,809 contiguous valid segments; median segment length 11 samples, mean 16.2,
+  p90 38, max 138. Only 10,780 segments met length >= 8 for spectral analysis.
+- Effective sampling rate median 11.99 Hz, range 11.99–12.50 Hz (Nyquist ~6 Hz).
+- Most variable central-95% channels: mouthSmileL/R, eyeLookDownL/R, eyeBlinkL/R,
+  browDownL/R, eye gaze channels, eyeSquintL/R, brow raises.
+- Seven near-dead/negligible-range channels have max < 0.05 across all valid rows:
+  `_neutral`, cheekPuff, cheekSquintL/R, noseSneerL/R, jawForward. A local raw-output
+  spot audit found all 52 categories present in the expected canonical order with no exact-zero
+  missing outputs, so these tiny amplitudes are authentic model behavior rather than an obvious
+  mapping failure. They are practical drop candidates, though broader visual audit remains prudent.
+- Abrupt strict `<0.05 ↔ >0.5` transitions are concentrated in mouthPucker
+  (~7.6 events/min at 12fps), mouthSmileL/R (~6.2/5.7/min), mouthShrugLower (~5.6/min).
+  These are candidate artifacts but may include real fast mouth movement.
+- Spectra are broad/red-noise-like, not narrowband oscillations. Dominant peaks are often
+  ~0.25–0.45 Hz but may partly reflect short-segment/window effects. f95 is commonly
+  ~4–5 Hz, close to Nyquist; do not downsample further without checking blink/mouth-event loss.
+  High-frequency power may be real articulation/blinks or measurement jitter.
+- Strong meaningful correlations: mouthFrownL/R .952, mouthLowerDownL/R .941,
+  mouthSmileL/R .936, mouthUpperUpL/R .922–.931, conjugate horizontal gaze pairs
+  eyeLookInLeft+eyeLookOutRight .927 and eyeLookInRight+eyeLookOutLeft .921,
+  eyeLookDownL/R .822, browDownL/R up to .772, blinkL/R within-segment .753.
+  These are candidates for grouped tokens/shared dimensions, but first-pass codebooks
+  should retain left/right asymmetry.
 
 ## 6. Design decisions (the why — do not relitigate without reason)
 
@@ -165,7 +206,7 @@ and uploads to `meld/SWE_meld_mediapipe_faceexpr_v1.tar` when `--auto-upload` is
 |---|---|---|
 | V1 HSEmotion | DONE (archive pending verify) | static emotion-supervised |
 | geom landmarks (pose+face) | EXTRACTED | holistic stage; R2 byte-verify open |
-| face expression pseudo-AU (MediaPipe blendshapes+pose) | IMPLEMENTED | `SWE_faceexpr_pipeline.py`; not yet run/archived |
+| face expression pseudo-AU (MediaPipe blendshapes+pose) | DONE + EDA DONE | `SWE_faceexpr_pipeline.py`; archive in R2; first codebook-design evidence ready |
 | V2 action units (py-feat/LibreFace) | not built | zero emotion supervision candidate, Arm A |
 | V3 MARLIN | not built | video-native SSL face encoder, "WavLM for faces"; GPU |
 | V4 DFER-CLIP | not built | FERV39k checkpoint; temporal + emotion-supervised, domain-matched to TV/movies |
@@ -178,13 +219,16 @@ No merge stage exists for holistic — assignment/pooling is a post-processing d
 
 1. **Confirm the holistic R2 byte-level upload verification** for
    `meld/SWE_meld_holistic_v1.tar` before closing the runtime.
-2. **Run the MediaPipe face-expression channel**:
-   `python -u SWE_meld_pipeline/SWE_faceexpr_pipeline.py --workers 8 --stride 2 --auto-upload`.
-   It is resumable; archive target is `meld/SWE_meld_mediapipe_faceexpr_v1.tar`.
-3. **Verify hsemotion R2 upload**; fix the audit-cell offsets bug and upload if missing.
-4. Head-motion channel: nearly free, high value — pure CSV derivation.
-5. Decide whether the true-AU channel should use LibreFace 2.0 or a cleaner py-feat v1 path.
-6. MARLIN/DFER-CLIP remain later GPU channels; begin pooling/probing once enough channels are archived.
+2. **Verify hsemotion R2 upload**; fix the audit-cell offsets bug and upload if missing.
+3. **Optionally visually audit a few high-jump blendshape events** against the videos to separate
+   true fast motion from landmark jitter; raw category-order spot audit is already consistent.
+4. **Design the first blendshape codeword/codebook experiment** using the EDA:
+   drop/flag near-dead channels, clip/scale by observed central95 ranges, keep left/right
+   channels separate initially, compare raw vs lightly smoothed sequences, and test scalar
+   quantization versus short-temporal-window vector quantization.
+5. Head-motion channel: nearly free, high value — pure CSV derivation.
+6. Decide whether the true-AU channel should use LibreFace 2.0 or a cleaner py-feat v1 path.
+7. MARLIN/DFER-CLIP remain later GPU channels; begin pooling/probing once enough channels are archived.
 
 ## 9. Key file inventory (Windows working dir + repo)
 
@@ -192,6 +236,7 @@ No merge stage exists for holistic — assignment/pooling is a post-processing d
 SWE_meld_fair_colab.py     main pipeline driver (all stages)
 SWE_hsemotion_extract.py   hsemotion extraction (reference/standalone)
 SWE_faceexpr_pipeline.py   MediaPipe blendshape + face-transform extraction/archive/upload
+SWE_faceexpr_eda.py        full-corpus blendshape distribution/spectral/correlation EDA
 SWE_holistic_modal_test.py Modal smoke test for holistic
 SWE_holistic_smoke.py      earlier smoke utilities
 SWE_meld_download.py       MELD download helpers
