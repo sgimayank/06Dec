@@ -148,11 +148,16 @@ correlation diagnostics for the 52 blendshape channels. Outputs include:
 `SWE_faceexpr_eda_report.md`, per-channel CSV, all 1,326 pairwise correlations, npz arrays,
 AC waveform/spectrum/distribution/correlation/jump plots. Full results archived at
 `meld/SWE_meld_faceexpr_eda_v1.tar.gz` (1.0 MB, sha256
-`687128e7e63435826af7a1fdd5faf30622c25df91b16cf0123b3a625818eec83`).
+`98ca60c876eec88539ea467c0c60e145e662e36942898ae1f672d3045d77433e`).
 
 Key full-corpus measurements (13,206 files):
 - 406,840 sampled rows at effective ~12 Hz; 288,269 valid blendshape rows (**70.86%**).
-  Split validity: train 70.67%, dev 72.10%, test 71.00%.
+  Split validity: train 70.67%, dev 72.10%, test 71.00%. Per-utterance coverage is bimodal:
+  median valid fraction 0.875, but 1,164 utterances (8.81%) have zero valid rows, 3,163 have
+  <50% valid rows, and 4,807 are fully valid.
+- Internal detection gaps are usually short: 5,767 gaps, median length 2 samples, mean 4.0,
+  p90 9; 61.4% are <=2 samples and 82.1% are <=5 samples. Short gaps are plausible
+  interpolation targets; leading/trailing/long gaps should stay masked.
 - 17,809 contiguous valid segments; median segment length 11 samples, mean 16.2,
   p90 38, max 138. Only 10,780 segments met length >= 8 for spectral analysis.
 - Effective sampling rate median 11.99 Hz, range 11.99–12.50 Hz (Nyquist ~6 Hz).

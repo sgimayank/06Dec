@@ -117,6 +117,10 @@ def load_faceexpr(inroot=INROOT, max_files=None, progress_every=1000):
     files_by_split = {}
     rows_total_by_split = {}
     valid_rows_by_split = {}
+    file_stats = []
+    internal_gap_lengths = []
+    leading_gap_lengths = []
+    trailing_gap_lengths = []
     bad_files = []
 
     t0 = time.time()
@@ -152,6 +156,21 @@ def load_faceexpr(inroot=INROOT, max_files=None, progress_every=1000):
             files_by_split[split] = files_by_split.get(split, 0) + 1
             rows_total_by_split[split] = rows_total_by_split.get(split, 0) + len(bs)
             valid_rows_by_split[split] = valid_rows_by_split.get(split, 0) + int(ok.sum())
+            n_valid_file = int(ok.sum())
+            file_stats.append({
+                "split": split, "dia": dia, "utt": utt,
+                "rows": len(bs), "valid_rows": n_valid_file,
+                "valid_fraction": n_valid_file / max(len(bs), 1),
+            })
+            valid_idx = np.flatnonzero(ok)
+            if len(valid_idx):
+                leading_gap_lengths.append(int(valid_idx[0]))
+                trailing_gap_lengths.append(int(len(bs) - 1 - valid_idx[-1]))
+                gaps = np.diff(valid_idx) - 1
+                internal_gap_lengths.extend(int(x) for x in gaps[gaps > 0])
+            else:
+                leading_gap_lengths.append(len(bs))
+                trailing_gap_lengths.append(0)
 
             # Abrupt transition diagnostics. Both endpoints are marked as suspect
             # because the sign of the artifact is unknown; statistics are reported
@@ -250,6 +269,10 @@ def load_faceexpr(inroot=INROOT, max_files=None, progress_every=1000):
         "files_by_split": files_by_split,
         "rows_total_by_split": rows_total_by_split,
         "valid_rows_by_split": valid_rows_by_split,
+        "file_stats": file_stats,
+        "internal_gap_lengths": internal_gap_lengths,
+        "leading_gap_lengths": leading_gap_lengths,
+        "trailing_gap_lengths": trailing_gap_lengths,
     }
     log(
         f"loaded {len(files)} files | valid rows {data['bs'].shape[0]} "
@@ -660,6 +683,10 @@ def write_report(outdir, data, summary, pair_df, corr_info, segments_used):
     near_dead = summary[summary["max"] < 0.05].sort_values("max")
     seg_lengths = np.asarray([m["length"] for m in data["seg_meta"]], dtype=np.float64)
     fs_values = np.asarray([m["fs"] for m in data["seg_meta"]], dtype=np.float64)
+    file_valid = np.asarray([f["valid_fraction"] for f in data["file_stats"]], dtype=np.float64)
+    internal_gaps = np.asarray(data["internal_gap_lengths"], dtype=np.float64)
+    leading_gaps = np.asarray(data["leading_gap_lengths"], dtype=np.float64)
+    trailing_gaps = np.asarray(data["trailing_gap_lengths"], dtype=np.float64)
 
     lines = []
     lines.append("# SWE MediaPipe face-expression EDA")
@@ -695,6 +722,37 @@ def write_report(outdir, data, summary, pair_df, corr_info, segments_used):
         nf = data["files_by_split"][split]
         lines.append(f"| {split} | {nf} | {vr}/{rt} | {100.0 * vr / max(rt, 1):.2f}% |")
     lines.append("")
+    if len(file_valid):
+        zero_valid = int(np.sum(file_valid == 0))
+        lines.append(
+            "- per-utterance valid fraction: "
+            f"median **{np.median(file_valid):.3f}**, mean **{file_valid.mean():.3f}**, "
+            f"p10 **{np.percentile(file_valid, 10):.3f}**, p90 **{np.percentile(file_valid, 90):.3f}**"
+        )
+        lines.append(
+            "- utterance coverage counts: "
+            f"zero-valid **{zero_valid}** ({100.0 * zero_valid / len(file_valid):.2f}%), "
+            f"<10% valid **{int(np.sum(file_valid < 0.10))}**, "
+            f"<50% valid **{int(np.sum(file_valid < 0.50))}**, "
+            f">90% valid **{int(np.sum(file_valid > 0.90))}**, "
+            f"fully valid **{int(np.sum(file_valid > 0.999))}**"
+        )
+    if len(internal_gaps):
+        lines.append(
+            "- internal detection gaps: "
+            f"count **{len(internal_gaps)}**, median length **{np.median(internal_gaps):.0f}** samples, "
+            f"mean **{internal_gaps.mean():.1f}**, p90 **{np.percentile(internal_gaps, 90):.0f}**, "
+            f"max **{internal_gaps.max():.0f}**; "
+            f"**{100.0 * np.mean(internal_gaps <= 2):.1f}%** are <=2 samples and "
+            f"**{100.0 * np.mean(internal_gaps <= 5):.1f}%** are <=5 samples"
+        )
+    if len(leading_gaps):
+        lines.append(
+            "- leading/trailing missing rows: "
+            f"leading median **{np.median(leading_gaps):.0f}**, p90 **{np.percentile(leading_gaps, 90):.0f}**; "
+            f"trailing median **{np.median(trailing_gaps):.0f}**, p90 **{np.percentile(trailing_gaps, 90):.0f}**"
+        )
+    lines.append("")
     lines.append("## Definitions and interpretation")
     lines.append("")
     lines.append("- **central95** is the observed middle 95% interval `[p2.5,p97.5]`, not a Gaussian assumption.")
@@ -706,6 +764,7 @@ def write_report(outdir, data, summary, pair_df, corr_info, segments_used):
     lines.append("- Correlations involving near-zero-amplitude channels are excluded from the main redundancy table because tiny numerical fluctuations can produce misleadingly large correlation coefficients.")
     lines.append("- High jump rates are not automatically artifacts: eye blinks and rapid mouth closures are physiologically fast. Treat these as candidate quality-control diagnostics, not automatic deletions.")
     lines.append("- At the usual effective rate of ~12 Hz, the Nyquist frequency is ~6 Hz. This is adequate for many affective facial dynamics but not for full-speed speech articulation/lipreading, which can contain faster components.")
+    lines.append("- Short internal gaps of 1–5 samples are plausible interpolation targets; leading/trailing and long gaps should remain masked rather than invented.")
     lines.append("")
     lines.append("## Most variable channels by central-95% std")
     lines.append("")
@@ -835,6 +894,25 @@ def run(args):
         corr_instantaneous=raw_corr.astype(np.float32),
         corr_within_segment_ac=ac_corr.astype(np.float32),
     )
+    file_valid = np.asarray([f["valid_fraction"] for f in data["file_stats"]], dtype=np.float64)
+    internal_gaps = np.asarray(data["internal_gap_lengths"], dtype=np.float64)
+    coverage_meta = {
+        "per_utterance_valid_fraction_mean": float(file_valid.mean()) if len(file_valid) else None,
+        "per_utterance_valid_fraction_median": float(np.median(file_valid)) if len(file_valid) else None,
+        "per_utterance_valid_fraction_p10": float(np.percentile(file_valid, 10)) if len(file_valid) else None,
+        "per_utterance_valid_fraction_p90": float(np.percentile(file_valid, 90)) if len(file_valid) else None,
+        "zero_valid_files": int(np.sum(file_valid == 0)) if len(file_valid) else 0,
+        "files_lt10pct_valid": int(np.sum(file_valid < 0.10)) if len(file_valid) else 0,
+        "files_lt50pct_valid": int(np.sum(file_valid < 0.50)) if len(file_valid) else 0,
+        "files_gt90pct_valid": int(np.sum(file_valid > 0.90)) if len(file_valid) else 0,
+        "fully_valid_files": int(np.sum(file_valid > 0.999)) if len(file_valid) else 0,
+        "internal_gap_count": int(len(internal_gaps)),
+        "internal_gap_median": float(np.median(internal_gaps)) if len(internal_gaps) else None,
+        "internal_gap_mean": float(internal_gaps.mean()) if len(internal_gaps) else None,
+        "internal_gap_p90": float(np.percentile(internal_gaps, 90)) if len(internal_gaps) else None,
+        "internal_gap_frac_le2": float(np.mean(internal_gaps <= 2)) if len(internal_gaps) else None,
+        "internal_gap_frac_le5": float(np.mean(internal_gaps <= 5)) if len(internal_gaps) else None,
+    }
     meta = {
         "files": data["files"],
         "rows_total": data["rows_total"],
@@ -848,6 +926,7 @@ def run(args):
         "rows_total_by_split": data["rows_total_by_split"],
         "valid_rows_by_split": data["valid_rows_by_split"],
         "corr_devices": corr_info,
+        "coverage": coverage_meta,
         "min_segment_len": args.min_segment_len,
     }
     with open(summary_json, "w", encoding="utf-8", newline="") as fh:
