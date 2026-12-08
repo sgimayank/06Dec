@@ -1,0 +1,29 @@
+{
+  "note": "Terminal-output capture for the nonlinear metadata-only control run on the Colab session; features were T, log1p(T), n_valid, valid_frac, valid_frac*T. Same kept train/dev rows as the MiniRocket probe.",
+  "n_train": 7307,
+  "n_dev": 837,
+  "majority_accuracy": 0.4157706093189964,
+  "models": {
+    "rf100": {
+      "accuracy": 0.3978,
+      "balanced_accuracy": 0.1447,
+      "macro_f1": 0.103,
+      "weighted_f1": 0.2612,
+      "train_accuracy": 0.5023
+    },
+    "rf100_depth3": {
+      "accuracy": 0.4158,
+      "balanced_accuracy": 0.1429,
+      "macro_f1": 0.0839,
+      "weighted_f1": 0.2442,
+      "train_accuracy": 0.4712
+    },
+    "hgb": {
+      "accuracy": 0.4086,
+      "balanced_accuracy": 0.1445,
+      "macro_f1": 0.0948,
+      "weighted_f1": 0.2539,
+      "train_accuracy": 0.5013
+    }
+  }
+}

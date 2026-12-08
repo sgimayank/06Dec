@@ -1,0 +1,795 @@
+type,idx,dialogue,utt_index,speaker,text,gold,dig_pred,mv5_pred,mv5_votes,mv5_conf,len_words
+all_primary_wrong,0,1153,0,0,Why do all youre coffee mugs have numbers on the bottom?,surprise,neutral,neutral,4,0.6959612965583801,11
+all_primary_wrong,1,1153,1,1,"Oh. Thats so Monica can keep track. That way if one on them is missing, she can be like, Wheres number 27?!",anger,neutral,neutral,5,0.900904655456543,22
+all_primary_wrong,4,1154,1,0,Push!,joy,anger,anger,5,0.48658493161201477,1
+all_primary_wrong,6,1154,3,0,"Push 'em out, push 'em out, way out!",joy,anger,anger,5,0.5535882711410522,8
+all_primary_wrong,8,1154,5,0,"Let's  I was justyeah, right.",joy,neutral,neutral,5,0.9347645044326782,5
+all_primary_wrong,9,1154,6,0,Push!,joy,anger,anger,5,0.5519914627075195,1
+all_primary_wrong,10,1154,7,0,Push!,joy,anger,anger,5,0.5369677543640137,1
+all_primary_wrong,13,1155,2,0,"Uhh, yes I did but there isn't. Okay, here we go.",sadness,neutral,neutral,5,0.9206960201263428,11
+all_primary_wrong,14,1155,3,0,"Okay, go left. Left! Left!",surprise,neutral,neutral,3,0.3946480453014374,5
+all_primary_wrong,23,1156,1,1,"No wait, look. Look! I'm sorry, it's just I've never even",fear,sadness,sadness,3,0.32679983973503113,11
+all_primary_wrong,26,1156,4,0,"Okay, fine, whatever. Welcome to the building.",anger,neutral,neutral,4,0.5794996023178101,7
+all_primary_wrong,30,1157,1,1,What?,neutral,surprise,surprise,5,0.6960444450378418,1
+all_primary_wrong,33,1157,4,0,"Oh no wait, oh no, the elastic on my underwear busted.",neutral,fear,fear,4,0.44453901052474976,11
+newly_wrong_by_MV5,34,1157,5,2,Oh my God! I overslept! I was supposed to be on the set a half an hour ago! I gotta get out of here!,fear,fear,surprise,2,0.26366451382637024,24
+all_primary_wrong,38,1158,0,0,Youre coming on to the entire room!  Im Chandler.,anger,joy,joy,5,0.5222291350364685,9
+newly_correct_by_MV5,54,1160,4,0,"So you can like, bite, and pull peoples hair and stuff?",surprise,neutral,surprise,2,0.22101524472236633,11
+all_primary_wrong,56,1160,6,0,Whats fish hooking?,surprise,neutral,neutral,5,0.6814925670623779,3
+all_primary_wrong,58,1160,8,2,"What? My hands are totally clean, I just gave the duck a bath.",neutral,surprise,surprise,5,0.8378126621246338,13
+all_primary_wrong,59,1161,0,0,"Oh, Bob, he was nothing compared to you. I had to bite my lip to keep from screaming your name.",sadness,disgust,disgust,5,0.49811187386512756,20
+all_primary_wrong,62,1161,3,2,Bumpy?,surprise,neutral,neutral,5,0.8096458911895752,1
+all_primary_wrong,65,1161,6,0,"Well there really wasn't much time to get used to it, you know what I mean?",joy,neutral,neutral,5,0.7407558560371399,16
+all_primary_wrong,66,1162,0,0,Coming through!  Oh! Coming through!  Oh! Hello! Hi!  No! Right! Coming through!,fear,joy,joy,5,0.7832390666007996,12
+all_primary_wrong,68,1162,2,2,"Yeah, most of the damage is pretty mostly contained in the bedrooms.",sadness,neutral,neutral,5,0.8772982358932495,12
+all_primary_wrong,75,1162,9,0,"Oh, its bad. Its really bad. The only thing in there that isnt burned is an ass. Which I do",sadness,disgust,disgust,5,0.5247892737388611,20
+all_primary_wrong,81,1162,15,3,"Wow! Oh-okay, look pal, I am",joy,surprise,surprise,5,0.7699326276779175,6
+all_primary_wrong,84,1163,0,0,Theres just so much pressure.,anger,sadness,neutral,3,0.4021807312965393,5
+all_primary_wrong,88,1164,0,0,"Well Phoebe, we gotta do something!",sadness,fear,fear,5,0.36501285433769226,6
+all_primary_wrong,95,1165,2,0,"Well, apparently not, and I cant just stand by and watch two people I care about very much be hurt over something that is so silly.",sadness,anger,anger,4,0.5495132803916931,26
+all_primary_wrong,99,1165,6,0,"Two very good points, look Ive known you both a long time, and Ive never seen either of you one/millionth as happy as youve been since youve got together.",sadness,joy,joy,4,0.39803993701934814,29
+all_primary_wrong,100,1165,7,0,Do you really want to throw that all away over a room?,sadness,anger,anger,4,0.5283200740814209,12
+all_primary_wrong,104,1165,11,1,Love is the best medicine.,joy,neutral,neutral,4,0.5641784071922302,5
+all_primary_wrong,116,1166,3,1,"You're not? See, that's why you're so great!",surprise,joy,joy,5,0.4927075505256653,8
+all_primary_wrong,132,1168,0,0,"Yeah! Sure! Yep!  Oh, y'know what? If I heard a shot right now, I'd throw my body on you.",joy,neutral,neutral,4,0.36497190594673157,19
+all_primary_wrong,133,1168,1,1,Oh yeah? Well maybe you and I should take a walk through a bad neighborhood.,joy,neutral,neutral,4,0.36176353693008423,15
+all_primary_wrong,152,1170,4,4,Dont look honey. Change the channel! Change the channel!,disgust,anger,anger,5,0.7839376330375671,9
+all_primary_wrong,155,1170,7,5,"Oh, I cannot believe hes using our divorce to sell mattresses.",anger,disgust,disgust,5,0.5626000761985779,11
+newly_correct_by_MV5,156,1170,8,1,I know!,anger,joy,anger,3,0.34234216809272766,2
+all_primary_wrong,157,1170,9,1,"And four ninety-nine for a pillow top queen set, who cares about the divorce, those babies will sell themselves.",anger,neutral,neutral,4,0.2853512167930603,19
+all_primary_wrong,158,1170,10,1,And Im appalled for you by the way.,anger,disgust,disgust,5,0.7609527707099915,8
+all_primary_wrong,159,1170,11,6,"You had to do it, didnt you? You couldnt just leave it alone.",sadness,anger,anger,5,0.43188732862472534,13
+all_primary_wrong,160,1170,12,0,Four percent. Okay. I tip more than that when theres a bug in my food.,disgust,neutral,neutral,4,0.3793908357620239,15
+all_primary_wrong,162,1170,14,0,"Yeah, Im gonna go to a doctor who went to school in a mini-mall.",disgust,neutral,neutral,3,0.24131904542446136,14
+all_primary_wrong,165,1170,17,3,Monica kinda trusted me with something and she shouldnt have!,fear,anger,anger,5,0.7969970703125,10
+newly_correct_by_MV5,172,1170,24,0,"Look, honey, I have tried to make nice, it doesnt work.",anger,sadness,anger,3,0.4185507595539093,11
+all_primary_wrong,173,1170,25,6,"Okay, look, Ross, I realise that my Father is difficult, but thats why you have got to be the bigger man here.",neutral,anger,anger,4,0.4767668545246124,22
+all_primary_wrong,176,1170,28,6,"Okay, well cant you just try it one more time Ross? For me? For me?",sadness,anger,anger,4,0.49236026406288147,15
+all_primary_wrong,178,1170,30,6,"Okay, well you are just gonna have too, okay.",anger,neutral,neutral,4,0.4852719008922577,9
+all_primary_wrong,189,1173,4,0,Exactly! Unisex!,neutral,joy,joy,5,0.7141691446304321,2
+all_primary_wrong,191,1173,6,0,No! No Joey! U-N-I-sex.,joy,anger,disgust,3,0.28763675689697266,4
+all_primary_wrong,203,1175,3,1,"Yeah, it did.",joy,neutral,neutral,5,0.9237949848175049,3
+newly_wrong_by_MV5,205,1175,5,1,What?,neutral,neutral,surprise,4,0.6324050426483154,1
+all_primary_wrong,206,1175,6,0,"Well, y'know, you and me, it had to end sometime.",sadness,neutral,neutral,4,0.7006625533103943,10
+all_primary_wrong,207,1175,7,1,"Why, exactly?",surprise,neutral,neutral,5,0.6920549273490906,2
+all_primary_wrong,208,1175,8,0,"Because of the weekend, we had a fight.",sadness,neutral,neutral,4,0.34247782826423645,8
+all_primary_wrong,209,1175,9,1,Chandler that's crazy!,surprise,anger,anger,5,0.5646340847015381,3
+all_primary_wrong,211,1175,11,0,"So, this isn't over?",neutral,surprise,surprise,5,0.526965320110321,4
+all_primary_wrong,213,1175,13,1,No.,joy,neutral,neutral,5,0.9467781186103821,1
+all_primary_wrong,215,1175,15,1,You deal with it and move on!,joy,anger,anger,5,0.5774075984954834,7
+newly_wrong_by_MV5,228,1177,3,1,"Ohh, I'm gonna be on the news!",joy,joy,surprise,4,0.5492507219314575,7
+all_primary_wrong,229,1178,0,0,What? Honey.,neutral,surprise,surprise,5,0.5535038113594055,2
+all_primary_wrong,230,1178,1,1,"Oh, I am, my side still hurts from when you crashed into me yesterday.",neutral,sadness,sadness,3,0.4039997160434723,14
+all_primary_wrong,233,1178,4,1,Ow!!,anger,surprise,surprise,5,0.5449085235595703,1
+all_primary_wrong,239,1178,10,1,"Now that youre on youre own, youre free to look as stupid as you like.",anger,neutral,neutral,4,0.2838471531867981,15
+all_primary_wrong,241,1178,12,0,Oh absolutely. I like it even more on you than I did on Colonel Sanders.  Ross! Ross! Im kidding!,neutral,joy,joy,5,0.9134231805801392,19
+all_primary_wrong,242,1178,13,1,"Yeah, come here!",neutral,joy,joy,5,0.6143648624420166,3
+all_primary_wrong,244,1178,15,1,Yeah. Oh! Was how you invented the cotton gin?!,neutral,surprise,surprise,5,0.9202909469604492,9
+all_primary_wrong,245,1178,16,2,"Okay, good bye!",anger,neutral,neutral,4,0.6198853254318237,3
+all_primary_wrong,250,1181,1,1,Oh down please.  I-I hate to be a ball buster can I just do it?,joy,sadness,sadness,5,0.7847180366516113,15
+all_primary_wrong,255,1181,6,1,Its kind of embarrassing.,neutral,sadness,sadness,3,0.3836345374584198,4
+all_primary_wrong,256,1181,7,1,Lets just say there was a typographical error with a sex manual.,joy,neutral,neutral,4,0.4699811637401581,12
+all_primary_wrong,264,1181,15,1,Wait! What?! No!! Elevator!! No!,anger,surprise,surprise,5,0.9208810925483704,5
+all_primary_wrong,267,1182,1,0,"Oh, I didn't factor in the room tax.",surprise,neutral,neutral,4,0.6646724343299866,8
+all_primary_wrong,271,1182,5,1,There's something new in the bowl.,surprise,neutral,neutral,5,0.7222153544425964,6
+all_primary_wrong,272,1182,6,0,"Look, we have enough, just walk away.",fear,neutral,neutral,3,0.44858452677726746,7
+newly_correct_by_MV5,273,1182,7,1,"No, but I want...I want the pinecones!",joy,sadness,joy,3,0.36345750093460083,7
+all_primary_wrong,276,1182,10,0,"Ok, go quick!",fear,neutral,anger,2,0.27054351568222046,3
+all_primary_wrong,280,1183,1,1,"Oh. God, crazy Chandler. He spun me...off...the...bed!",joy,surprise,surprise,5,0.614511251449585,7
+all_primary_wrong,282,1183,3,1,"Oh,  I wish. No, you know he was just trying Ross's Hug and Roll thing.",joy,neutral,neutral,4,0.5242679715156555,15
+all_primary_wrong,284,1183,5,1,"You know what, where he hugs you and kinda rolls you away and... Oh... my....God.",disgust,fear,fear,2,0.3377554416656494,15
+all_primary_wrong,286,1185,0,0,"Yes!! Yes! Yes! Yes!! Thats my Dad, thats Frank! Yeah! Im sorry Im getting all flingy.",surprise,joy,joy,5,0.8111447095870972,16
+all_primary_wrong,299,1186,0,0,"Well, alright, we already tried feeding her, changing her,  burping her, oh try this one!",sadness,anger,anger,4,0.5029082298278809,15
+all_primary_wrong,303,1186,4,1,It worked!,surprise,joy,joy,5,0.6425620913505554,2
+newly_correct_by_MV5,304,1186,5,2,Oh  oh no just stopped to throw up a little bit.,sadness,fear,sadness,2,0.29805928468704224,11
+all_primary_wrong,308,1186,9,1,"Oh my god, I am losing my mind.",anger,fear,fear,3,0.32261693477630615,8
+all_primary_wrong,311,1187,1,1,"Oh, its so easy for you I mean, youre not married, you get to have sex with who ever you want!",disgust,joy,joy,5,0.46917423605918884,21
+all_primary_wrong,313,1187,3,1,"Monica. Youve, youve done it right?",surprise,neutral,neutral,5,0.794683039188385,6
+all_primary_wrong,316,1187,6,0,"Say it louder, I dont think the guy all the way in the back heard you!",disgust,anger,anger,5,0.6780045628547668,16
+all_primary_wrong,317,1187,7,0,"Its not like, I havent any opportunities.",anger,neutral,neutral,5,0.870301365852356,7
+all_primary_wrong,322,1187,12,1,"Oh my God!! Do it!! Honey, youve waited",surprise,anger,anger,4,0.42908263206481934,8
+all_primary_wrong,323,1187,13,0,Yknow what? You are right?!,surprise,anger,anger,5,0.5102702975273132,5
+all_primary_wrong,329,1188,0,0,"Push, push!",neutral,joy,joy,3,0.3517782688140869,2
+all_primary_wrong,339,1190,3,1,And you got a 'hate' from that?! Your taking a big leap there...,fear,disgust,anger,3,0.39428675174713135,13
+all_primary_wrong,342,1190,6,1,But what does that gonna do...,anger,neutral,neutral,4,0.5774422883987427,6
+all_primary_wrong,352,1192,3,1,"You cant ask us son, thats cheating.",neutral,disgust,disgust,3,0.40848156809806824,7
+all_primary_wrong,355,1192,6,3,"As I recall when we got married, I saw the groom in the wedding dress.",joy,neutral,neutral,5,0.708466112613678,15
+all_primary_wrong,359,1192,10,5,"I know! Hey, hows Chandler doin?",neutral,joy,joy,5,0.6335986852645874,6
+newly_correct_by_MV5,362,1193,1,1,"Im really glad you guys are okay but, I just keep thinking what would happen if-if you two  actually had hooked up.",neutral,joy,neutral,3,0.22924870252609253,22
+all_primary_wrong,364,1194,1,1,"Oh yeah, that was great. Thanks to you, the hottest cocktail waitress there is quitting to teach the third grade!",anger,joy,joy,5,0.9320440888404846,20
+all_primary_wrong,365,1194,2,2,I cant believe it! He still hasnt called.,anger,surprise,surprise,4,0.5233914256095886,8
+all_primary_wrong,367,1194,4,2,Its Joshua.,anger,neutral,neutral,5,0.9532791376113892,2
+all_primary_wrong,369,1194,6,2,"No, I dont.",disgust,neutral,neutral,4,0.7333258986473083,3
+all_primary_wrong,373,1194,10,3,"Okay, yknow what, you were right, you were right.",sadness,neutral,neutral,5,0.8244235515594482,9
+all_primary_wrong,374,1194,11,3,"We really werent great at being guys, but you know why?",sadness,neutral,neutral,5,0.8807596564292908,11
+all_primary_wrong,376,1195,0,0,"Thank you, thanks.",joy,neutral,neutral,5,0.7692874073982239,3
+all_primary_wrong,377,1195,1,0,"Yeah, I lost it.",sadness,neutral,neutral,4,0.7638944387435913,4
+all_primary_wrong,379,1195,3,1,"After that? Yeah! No, I mean if I can help.",surprise,neutral,neutral,5,0.7707704305648804,10
+all_primary_wrong,382,1195,6,0,I played bad on purpose guys.,joy,sadness,anger,3,0.3793999254703522,6
+all_primary_wrong,383,1195,7,3,"Okay, so you were trying to play bad this whole time.",surprise,neutral,neutral,4,0.3266753554344177,11
+all_primary_wrong,389,1196,4,0,"Please, its a relief is what it is, is what it is.",neutral,joy,joy,5,0.5720189213752747,12
+all_primary_wrong,390,1196,5,1,"All right Pheebs, stick out your plate!",neutral,joy,joy,5,0.6235489845275879,7
+all_primary_wrong,394,1197,2,0,"Oh, come on! I dont care! Come on! Whose is it?",joy,anger,anger,5,0.577601432800293,11
+newly_correct_by_MV5,396,1198,0,0,Phoebe! Come on! Lets go!  Come on!  Why arent you dressed yet?!,anger,joy,anger,3,0.44069212675094604,12
+all_primary_wrong,397,1198,1,1,"Im sorry, but I just wrote the best dance song for your wedding. Check this out.",neutral,joy,joy,5,0.8621197938919067,16
+all_primary_wrong,406,1199,1,0,I wear them everyday.,joy,neutral,neutral,5,0.9299701452255249,4
+all_primary_wrong,407,1199,2,0,"Down at the heel, holes in the toes.",joy,neutral,neutral,4,0.3774328827857971,8
+all_primary_wrong,408,1199,3,0,Dont care what people say.,joy,neutral,neutral,4,0.5798460245132446,5
+all_primary_wrong,412,1199,7,1,I stepped in something icky.,joy,disgust,disgust,5,0.6307426691055298,5
+all_primary_wrong,416,1200,2,0,No more J and Cs.,sadness,neutral,neutral,5,0.8326806426048279,5
+newly_wrong_by_MV5,423,1200,9,1,Hey!,neutral,neutral,joy,4,0.5639902949333191,1
+newly_wrong_by_MV5,427,1200,13,2,"Really well. Yeah. Surprisingly well. Yeah, she didnt cry. She wasnt angry or sad.",neutral,neutral,joy,3,0.48074084520339966,14
+all_primary_wrong,430,1201,2,0,"Yeah, okay, give that a try!",neutral,joy,joy,5,0.6376149654388428,6
+all_primary_wrong,440,1202,5,0,"Well that's because you always sleep to noon, silly! This is what 9 looks like.",neutral,joy,joy,4,0.37059810757637024,15
+newly_correct_by_MV5,444,1202,9,1,Hey!,joy,neutral,joy,3,0.48537370562553406,1
+all_primary_wrong,446,1202,11,1,Y'know we'd have no interruptions and we could be naked the entire time.,joy,neutral,neutral,5,0.8680802583694458,13
+all_primary_wrong,451,1202,16,0,Wait! What about Joey?,neutral,surprise,surprise,5,0.6982016563415527,4
+all_primary_wrong,454,1203,2,2,Im so sorry!,fear,sadness,sadness,5,0.872269332408905,3
+newly_correct_by_MV5,456,1204,0,0,Hey!,joy,neutral,joy,4,0.6516737937927246,1
+newly_wrong_by_MV5,458,1204,2,0,"Oh you know uh Kash, really liked you the other day. He said he thought you were charming.",neutral,neutral,joy,4,0.5741046071052551,18
+all_primary_wrong,460,1205,1,1,"To tape the game? You do this every time Ross, youre",disgust,neutral,surprise,4,0.5378013849258423,11
+newly_correct_by_MV5,467,1205,8,0,"Yeah, you didnt expect her to live there with a baby did you?",surprise,anger,surprise,3,0.3345561921596527,13
+all_primary_wrong,469,1205,10,0,Ezel!  Hey Gunther! Youre an ezel!,anger,joy,joy,5,0.7438339591026306,6
+all_primary_wrong,471,1206,0,0,Look what I got! Look what I got! Look what I got!  Can you believe they make these for little people?,surprise,joy,joy,3,0.5491713285446167,21
+all_primary_wrong,480,1206,9,0,"Unless, we give her all gifts she can use after shes done being pregnant.",joy,neutral,neutral,5,0.8651742339134216,14
+all_primary_wrong,484,1207,0,0,Okay you two are asking the court for an annulment?,neutral,anger,anger,5,0.6815687417984009,10
+all_primary_wrong,493,1207,9,0,Now it also says here that you lied about your sexual preference before marriage?,neutral,surprise,surprise,4,0.45613041520118713,14
+all_primary_wrong,494,1207,10,2,"Oh, come on!",sadness,anger,anger,4,0.4780385196208954,3
+all_primary_wrong,495,1207,11,1,"Ross, please, I found the magazines!",sadness,anger,anger,4,0.3170822262763977,6
+all_primary_wrong,498,1208,2,1,Uh-huh! Why do you think it takes me so long to answer the door?,joy,anger,surprise,4,0.40352270007133484,14
+all_primary_wrong,500,1209,1,1,"Oh sure, come here!  Sure you can! Uh, look come here look,  its-its-its, its right there .",neutral,joy,joy,5,0.5653467774391174,17
+all_primary_wrong,502,1209,3,1,Do you really?,neutral,surprise,surprise,5,0.8528111577033997,3
+all_primary_wrong,503,1209,4,0,"No, I dont see it!",anger,surprise,surprise,5,0.5185261368751526,5
+all_primary_wrong,504,1209,5,1,"Come on! Come on! Here, okay-okay, you see this?  This tiny thing that looks like a peanut?",joy,neutral,neutral,4,0.43298423290252686,17
+all_primary_wrong,510,1209,11,1,"Yeah, thats our baby.",joy,neutral,neutral,4,0.5920506119728088,4
+all_primary_wrong,512,1210,1,1,"We were playing Gin? Y'know if we were a couple, we could play this game naked.",joy,neutral,neutral,5,0.801415205001831,16
+all_primary_wrong,513,1210,2,0,Will you stop!,joy,anger,anger,5,0.8715092539787292,3
+all_primary_wrong,522,1211,5,1,Oh I cant. Dr. Roger is coming over again.,neutral,fear,fear,4,0.4426267743110657,9
+all_primary_wrong,524,1211,7,0,Oh right!,surprise,joy,joy,5,0.7861871719360352,2
+all_primary_wrong,525,1211,8,0,Right!,surprise,joy,joy,5,0.8787561058998108,1
+all_primary_wrong,526,1211,9,0,"Because youre still seeing him and uh, hes a good guy.",sadness,neutral,neutral,5,0.9572075009346008,11
+all_primary_wrong,527,1211,10,0,"I mean, I remember a time when",sadness,neutral,neutral,5,0.9587529301643372,7
+all_primary_wrong,533,1211,16,0,"Oh yeah! Yeah! Dont worry about me, Ill be fine!",sadness,joy,joy,5,0.7788077592849731,10
+all_primary_wrong,536,1212,2,1,"Whoa, I'm sorry. Excuse me. We had this cart.",anger,surprise,surprise,5,0.838085412979126,9
+newly_correct_by_MV5,537,1213,0,0,"Yeah, but what if it's not? What if there    is a reason why we can't have a baby?",fear,sadness,fear,3,0.3601018488407135,18
+all_primary_wrong,539,1213,2,0,"oh, oh, yeah, ok, thanks.",joy,neutral,neutral,4,0.6804316639900208,5
+all_primary_wrong,544,1214,0,0,"...and then Zana, just let one rip!!",surprise,anger,anger,4,0.4837959110736847,7
+all_primary_wrong,545,1214,1,1,"Look, not that I enjoy talking about people who I went to high school with, cause I do, but umm, maybe we could talk about something else?",disgust,neutral,neutral,5,0.7335097193717957,27
+all_primary_wrong,548,1215,1,1,"Yeah. Well, I think our second fight is going to be a",anger,neutral,neutral,5,0.9565491676330566,12
+all_primary_wrong,555,1217,4,0,Yeah!,anger,joy,joy,5,0.5670355558395386,1
+all_primary_wrong,571,1218,3,2,No way are you cool enough to pull of Clint.,disgust,neutral,neutral,4,0.303448349237442,10
+all_primary_wrong,572,1218,4,0,"Okay, so what name am I cool enough to pull off?",surprise,neutral,neutral,5,0.8693933486938477,11
+all_primary_wrong,574,1218,6,0,Its Clint. Its Clint!,anger,surprise,surprise,4,0.5952392220497131,4
+all_primary_wrong,577,1218,9,0,Its Clint!,anger,joy,joy,5,0.7617320418357849,2
+all_primary_wrong,578,1218,10,2,Whats up with Gene?,surprise,neutral,neutral,4,0.5603966116905212,4
+all_primary_wrong,587,1220,3,1,It's okay to laugh right?,joy,neutral,neutral,5,0.8365335464477539,5
+newly_correct_by_MV5,588,1221,0,0,Come on Joey!!!,anger,joy,anger,3,0.4685615599155426,3
+all_primary_wrong,591,1221,3,0,I can't believe you would say that!,sadness,surprise,surprise,5,0.8493343591690063,7
+all_primary_wrong,595,1221,7,0,Is he romantic with her?,joy,surprise,surprise,3,0.412288635969162,5
+all_primary_wrong,597,1221,9,0,Are they in love?,joy,surprise,surprise,4,0.37650659680366516,4
+all_primary_wrong,599,1221,11,0,You don't know anything.,anger,neutral,neutral,4,0.5123148560523987,4
+newly_correct_by_MV5,600,1221,12,1,"Ohh, I know one thing!",joy,neutral,joy,4,0.4928452968597412,5
+all_primary_wrong,601,1221,13,0,What?,joy,surprise,surprise,5,0.7547557950019836,1
+all_primary_wrong,604,1222,1,0,"I mean, that guy with the toe thing?",anger,neutral,neutral,4,0.6366372108459473,8
+all_primary_wrong,605,1222,2,0,Who's he sleeping with?,neutral,surprise,surprise,5,0.5994008183479309,4
+all_primary_wrong,606,1222,3,0,"Oh, c'mon Dora, don't be mad...",neutral,sadness,sadness,5,0.7339650988578796,6
+all_primary_wrong,607,1222,4,0,"I know we both said some things we didn't mean, but that doesn't mean we still don't love each other.",neutral,sadness,sadness,5,0.817369818687439,20
+all_primary_wrong,608,1222,5,0,"Y'know, I feel like I've lost her..  Ba-!",joy,sadness,sadness,5,0.8999966382980347,8
+all_primary_wrong,617,1223,8,0,Will the stable boy never get the princess??,sadness,anger,anger,5,0.6146015524864197,8
+all_primary_wrong,618,1223,9,2,"What do you think you're gonna do, have sex with her right here    on my couch?",disgust,anger,anger,5,0.6257912516593933,16
+newly_wrong_by_MV5,622,1223,13,0,Huh?,anger,anger,surprise,3,0.4670443534851074,1
+all_primary_wrong,632,1224,0,0,"And whats cool is, the character is from Naples, right?",joy,neutral,neutral,4,0.6408510208129883,10
+all_primary_wrong,634,1224,2,0,My whole familys from Naples!,joy,surprise,surprise,5,0.6380792260169983,5
+all_primary_wrong,635,1224,3,1,"Oh thats great! Okay, well Ive heard everything I need to hear. I just need to uh, Leslie",surprise,joy,joy,5,0.9119763970375061,18
+all_primary_wrong,636,1224,4,2,"Joey, this is the awkward part.",joy,neutral,neutral,5,0.9255059957504272,6
+all_primary_wrong,638,1224,6,0,Hey right!,surprise,joy,joy,5,0.7375351190567017,2
+all_primary_wrong,644,1224,12,0,One hundred percent natural!,joy,neutral,neutral,3,0.46101340651512146,4
+all_primary_wrong,645,1224,13,0,"I tell ya, that has never happened before.",fear,surprise,surprise,5,0.7194384932518005,8
+newly_wrong_by_MV5,647,1225,1,1,Okay!,joy,joy,anger,2,0.34886619448661804,1
+newly_correct_by_MV5,652,1225,6,1,Im next!,anger,joy,anger,3,0.4526245892047882,2
+all_primary_wrong,663,1226,0,0,"Ross-Ross-Ross-Ross! Stay away from that guy , and that guy . And that oneDude! Theyre all huge!",fear,anger,anger,3,0.3039729595184326,17
+all_primary_wrong,664,1226,1,1,They dont look any bigger than me!,neutral,surprise,surprise,5,0.7259505391120911,7
+all_primary_wrong,665,1226,2,0,"Well, maybe thats because youre closer to you. So you look bigger to you from where you are.",anger,neutral,neutral,5,0.9082821011543274,18
+all_primary_wrong,671,1226,8,1,"Okay, I know what I have to do. Ive got to go Red Ross.  Yknow, Red Ross!",anger,neutral,neutral,5,0.6907853484153748,17
+all_primary_wrong,672,1226,9,0,I totally dont know what youre talking about.,neutral,surprise,surprise,5,0.6273573040962219,8
+all_primary_wrong,674,1227,0,0,Y'know you guys were a lot more supportive when I wanted to make denim furniture.,joy,neutral,neutral,5,0.7889665365219116,15
+all_primary_wrong,685,1229,0,0,Lucky sixes....,neutral,joy,joy,5,0.7738215327262878,2
+all_primary_wrong,687,1229,2,2,Hi!,neutral,joy,joy,5,0.9290688633918762,1
+all_primary_wrong,689,1229,4,2,Hi!,neutral,joy,joy,5,0.9246662855148315,1
+all_primary_wrong,691,1229,6,2,Hi!,neutral,joy,joy,5,0.9200230836868286,1
+all_primary_wrong,697,1229,12,1,"Well, the cat... the cat turned out to be Paolo's cat!",neutral,surprise,surprise,5,0.7915090322494507,11
+newly_wrong_by_MV5,698,1229,13,0,"That, that is funny... .... and Rachel keeps touching him.",neutral,neutral,joy,4,0.5197850465774536,10
+all_primary_wrong,704,1230,0,0,"Okay, where in the hell did you get that?!",surprise,anger,anger,5,0.6897919774055481,9
+all_primary_wrong,708,1230,4,2,"All right, so are we not having dinner at all?",sadness,anger,anger,5,0.7805165648460388,10
+all_primary_wrong,709,1231,0,0,Why?,sadness,neutral,neutral,4,0.5610139966011047,1
+all_primary_wrong,716,1231,7,2,They published my paper.,joy,neutral,neutral,5,0.6650285124778748,4
+all_primary_wrong,717,1231,8,0,"Oh, really, let me see, let me see.",joy,neutral,neutral,5,0.7822433710098267,8
+all_primary_wrong,723,1233,2,2,Well he made Rachel cry!,disgust,anger,anger,5,0.57487952709198,5
+all_primary_wrong,726,1233,5,1,"Now Joey, you go down there and you suck up to him. I mean you suck like youve never sucked before!",neutral,anger,anger,5,0.6738876104354858,21
+all_primary_wrong,731,1234,0,0,"So, hes just a nice guy. You really think this Mark doesnt want anything in exchange for helping him?",joy,surprise,surprise,5,0.7182469964027405,19
+all_primary_wrong,739,1236,5,0,"Ow, no woo-hooing, no woo-hooing.",anger,joy,joy,3,0.34158480167388916,5
+all_primary_wrong,740,1236,6,1,"Why, what happened?",surprise,neutral,neutral,3,0.4745473265647888,3
+all_primary_wrong,743,1236,9,0,I cant remember which sister.,sadness,neutral,neutral,5,0.773408055305481,5
+all_primary_wrong,745,1237,0,0,Whats wrong with you?,anger,disgust,disgust,5,0.4544926881790161,4
+all_primary_wrong,749,1238,1,1,This sounds like a hernia. You have toyou-youGo to the doctor!,surprise,fear,fear,5,0.4853087365627289,11
+all_primary_wrong,750,1238,2,0,No way!,anger,surprise,surprise,5,0.6715907454490662,2
+all_primary_wrong,752,1238,4,0,Why did I have to start working out again?,disgust,anger,anger,4,0.34338080883026123,9
+all_primary_wrong,758,1239,4,0,"then a little more custard, and then bananas, and then I just put some whipped cream on top!",neutral,joy,joy,5,0.8932898044586182,18
+all_primary_wrong,760,1239,6,2,I like it.,joy,neutral,neutral,4,0.5003824234008789,3
+all_primary_wrong,769,1241,5,0,"You go to the refrigerator to get a nice glass of milk,  and these darn cartons are so flingin'-flangin' hard to open.",neutral,anger,anger,4,0.3781603276729584,22
+all_primary_wrong,772,1241,8,2,Can we please turn this off?,sadness,anger,anger,4,0.4432803988456726,6
+newly_wrong_by_MV5,773,1241,9,5,"Noo way, Kevin.",joy,joy,disgust,2,0.2464229315519333,3
+all_primary_wrong,775,1241,11,6,Are you intrigued?,surprise,neutral,neutral,5,0.7423483729362488,3
+all_primary_wrong,780,1242,2,1,"Wow, it is easy.  Now, I can have milk everyday.",surprise,joy,joy,5,0.911636471748352,10
+all_primary_wrong,782,1243,1,1,She is not  Shes gay. Oh my God. She is,anger,surprise,surprise,5,0.8540332317352295,10
+all_primary_wrong,783,1243,2,0,Good day for married people huh?,surprise,neutral,neutral,4,0.2937595546245575,6
+all_primary_wrong,786,1243,5,1,Try telling my wife that.,sadness,neutral,neutral,4,0.48034167289733887,5
+all_primary_wrong,791,1245,3,1,Laundry. Huh. Is that my new nickname?,joy,neutral,neutral,4,0.27885282039642334,7
+all_primary_wrong,792,1245,4,0,"Awww, y'know what your nickname is, Mr. Big",joy,neutral,neutral,5,0.842523455619812,8
+all_primary_wrong,793,1245,5,2,Arghh!!,disgust,anger,anger,5,0.5915287137031555,1
+all_primary_wrong,796,1246,2,0,Yeah! Help me get this mini-fridge past the security guard.,neutral,joy,joy,3,0.35666441917419434,10
+newly_correct_by_MV5,807,1247,0,0,What?,surprise,neutral,surprise,3,0.5885340571403503,1
+all_primary_wrong,808,1247,1,1,And I too am just a love machine.,neutral,joy,joy,5,0.8298737406730652,8
+all_primary_wrong,810,1248,0,0,"Oh, I thought this was your party and it turns out its a party for Howard. He's just the sweetest little man!",surprise,joy,joy,4,0.5380786061286926,22
+all_primary_wrong,814,1248,4,2,Phoebe! I can't believe you gave them money! I thought you agreed it was totally unreasonable that they asked me for that money!,surprise,anger,anger,4,0.5292882323265076,23
+all_primary_wrong,817,1248,7,0,"This way I'm just y'know, the exotic, generous stranger.",joy,neutral,neutral,5,0.8361339569091797,9
+all_primary_wrong,821,1248,11,0,No!,surprise,anger,anger,5,0.5740734934806824,1
+newly_correct_by_MV5,825,1248,15,0,Hey!,joy,neutral,joy,4,0.5801626443862915,1
+all_primary_wrong,827,1248,17,3,"Umm, see, I was thinking maybe you two could switch apartments because Phoebe's more our kind of people.",fear,neutral,neutral,5,0.9626215696334839,18
+all_primary_wrong,829,1248,19,0,"Yeah, okay, my bad.",joy,neutral,neutral,4,0.5426048636436462,4
+all_primary_wrong,831,1249,1,1,For what?,neutral,surprise,anger,2,0.18881671130657196,2
+all_primary_wrong,836,1249,6,1,He's in the bathroom. I don't think you wanna go in there!,anger,fear,fear,4,0.34376955032348633,12
+all_primary_wrong,837,1249,7,2,"C'mon, we're roommates!  My eyes!! My eyes!!",disgust,anger,surprise,3,0.2875923812389374,7
+all_primary_wrong,839,1249,9,3,Who is being loud?,anger,neutral,neutral,5,0.6724004149436951,4
+all_primary_wrong,842,1249,12,1,"Oh, you got the whole night, huh?",surprise,neutral,neutral,4,0.6547904014587402,7
+all_primary_wrong,844,1249,14,3,"Ooh, do I sense a little bit of resentment?",surprise,anger,anger,2,0.25581541657447815,9
+all_primary_wrong,853,1250,2,0,"Aw, come on! It'll be years before I forget you!",neutral,joy,joy,4,0.43432357907295227,10
+all_primary_wrong,858,1250,7,0,"Yeah, listen uh, I want you to make sure you tell Chandler that he couldn't have been more wrong!",neutral,anger,anger,5,0.5096564292907715,19
+all_primary_wrong,859,1250,8,0,Uh-oh!,fear,surprise,surprise,5,0.5588185787200928,1
+all_primary_wrong,864,1251,1,1,"Mom says it's all of Manhattan, parts of Brooklyn and Queens, and they have no idea when it's coming back on.",anger,neutral,neutral,4,0.6349206566810608,21
+all_primary_wrong,866,1251,3,1,Pants and a sweater?,anger,neutral,neutral,4,0.4999197721481323,4
+all_primary_wrong,867,1251,4,1,"Why, mom?",anger,neutral,neutral,4,0.4156166911125183,2
+all_primary_wrong,868,1251,5,1,Who am I gonna meet in a blackout?,anger,neutral,sadness,2,0.30809539556503296,8
+all_primary_wrong,869,1251,6,1,Power company guys?,anger,neutral,neutral,5,0.7510930895805359,3
+all_primary_wrong,870,1251,7,1,Eligible looters?,anger,neutral,neutral,5,0.7870359420776367,2
+all_primary_wrong,871,1251,8,1,Could we talk about this later?,anger,neutral,neutral,5,0.9041072130203247,6
+newly_correct_by_MV5,884,1252,9,1,"Noo!  Oh, its okay, its okay, baby, baby, baby.",fear,sadness,fear,3,0.3304789066314697,9
+all_primary_wrong,888,1253,3,0,"Okay, Im gonna take that spit bubble as, ""Yeah, I do!""",neutral,joy,joy,5,0.5056265592575073,11
+all_primary_wrong,891,1253,6,0,I didnt mean to scare you.,sadness,fear,fear,3,0.3407627046108246,6
+all_primary_wrong,899,1253,14,0,Why are there only two of you?,fear,surprise,surprise,3,0.5189027786254883,7
+all_primary_wrong,900,1253,15,0,Where is Leslie?,fear,neutral,neutral,5,0.8608366250991821,3
+all_primary_wrong,903,1253,18,0,Where are you Leslie?,fear,neutral,neutral,5,0.8846641182899475,4
+all_primary_wrong,904,1253,19,0,"Leslie, now would be a",sadness,neutral,neutral,5,0.9314450621604919,5
+newly_correct_by_MV5,905,1254,0,0,Hey!,joy,neutral,joy,4,0.519947350025177,1
+all_primary_wrong,907,1254,2,0,"Hey, why are you mopping your ceiling?",sadness,neutral,surprise,3,0.469136506319046,7
+all_primary_wrong,909,1255,0,0,You said she was bald.,anger,neutral,neutral,4,0.7403115630149841,5
+all_primary_wrong,913,1255,4,0,"Ohh, well, this is just perfect!",anger,joy,joy,5,0.9043322801589966,6
+all_primary_wrong,915,1255,6,0,"Yeah, I said what was okay when I thought she was some weird bald chick. I mean, y'know, that girl has hair got",anger,neutral,neutral,3,0.3263072967529297,23
+all_primary_wrong,916,1255,7,1,"Well, maybe it wont work out. Maybe Ross wont like her personality.",sadness,neutral,neutral,4,0.6342273354530334,12
+all_primary_wrong,917,1255,8,0,"Why, does she have a bad personality?",neutral,sadness,disgust,3,0.26706022024154663,7
+all_primary_wrong,921,1256,2,0,"Do you have a minute? Id like to talk to you about something Im, Im really uncomfortable talking about.",fear,neutral,neutral,4,0.3164413571357727,19
+all_primary_wrong,922,1256,3,1,"Sure. What? About uh, you showering with your mom?",surprise,neutral,neutral,5,0.8436129093170166,9
+all_primary_wrong,923,1256,4,0,"I actually had a topic in mind! Im, Im kinda going through a dry spell, sex wise.",anger,sadness,sadness,5,0.43099626898765564,17
+all_primary_wrong,926,1257,1,1,No!,surprise,anger,anger,4,0.3181270360946655,1
+all_primary_wrong,931,1259,0,0,"Oh yeah, Smokey Joe here got half way to the highway and collapsed.",anger,neutral,neutral,4,0.5171656608581543,13
+all_primary_wrong,933,1259,2,2,Then why are you smoking?,disgust,neutral,neutral,4,0.5888816714286804,5
+all_primary_wrong,934,1259,3,1,Well its very unsettling.,sadness,neutral,fear,2,0.3518463373184204,4
+all_primary_wrong,937,1260,2,0,"Do you still have that, um, Navy uniform?",joy,neutral,neutral,5,0.9459542036056519,8
+all_primary_wrong,938,1260,3,1,"Nooo, I had to return it to the costume place.",sadness,neutral,neutral,4,0.527317464351654,10
+all_primary_wrong,940,1260,5,1,I think I have an old band uniform from high school.,joy,neutral,neutral,5,0.9612511992454529,11
+all_primary_wrong,941,1260,6,0,"You remember not having sex in high school, right?",sadness,neutral,neutral,5,0.8553450703620911,9
+all_primary_wrong,942,1260,7,1,Yeah.,sadness,neutral,neutral,5,0.9733889698982239,1
+all_primary_wrong,947,1260,12,0,Come on you gotta have one!,surprise,joy,joy,5,0.6210055351257324,6
+all_primary_wrong,949,1261,1,0,"I mean if you buy a bed from Janices ex-husband, thats like betraying Chandler.",anger,disgust,disgust,4,0.4746050536632538,14
+all_primary_wrong,950,1261,2,1,Not at these prices.,anger,neutral,neutral,5,0.6598583459854126,4
+all_primary_wrong,951,1261,3,0,Hi. Y'know in England this car would be on the other side of the store.  Woo!,joy,neutral,neutral,4,0.3653402328491211,16
+all_primary_wrong,953,1261,5,0,"Eh, Monica it, it feels so weird, y'know, Chandlers your friend...  Oh!",surprise,sadness,sadness,5,0.4472721815109253,12
+all_primary_wrong,955,1261,7,0,"Aw, all right take this bed, you can make other friends.",joy,neutral,neutral,4,0.648615300655365,11
+all_primary_wrong,956,1262,0,0,"You know, ever since I was little, I've been able to pick up quarters with my toes.",joy,neutral,neutral,5,0.9122411608695984,17
+all_primary_wrong,957,1262,1,1,"Good for you.  Uh, quarters or rolls of quarters?",joy,neutral,neutral,5,0.7291026711463928,9
+all_primary_wrong,958,1262,2,2,"By the way, Chandler. I cut you out of all my pictures. So if you want, I have a bag with just your heads.",anger,neutral,neutral,5,0.7952043414115906,24
+newly_correct_by_MV5,960,1262,4,2,"Oh, are you sure?",surprise,neutral,surprise,4,0.4421040713787079,4
+all_primary_wrong,961,1262,5,2,"Because you know, you could make little puppets out of them, and you could use them in your theater of cruelty.",anger,neutral,neutral,4,0.5435338020324707,21
+all_primary_wrong,968,1263,4,1,"Well, I think it's perfect.",joy,neutral,neutral,4,0.6502127647399902,5
+all_primary_wrong,970,1263,6,2,I can't remember the last time I got a girl to take care of my monkey.,sadness,neutral,neutral,4,0.4727447032928467,16
+all_primary_wrong,971,1263,7,1,"Anyway, I figured after work I'd go pick up a bottle of wine, go over there and, uh, try to woo her.",joy,neutral,neutral,5,0.7865331768989563,22
+all_primary_wrong,972,1263,8,2,"Hey, y'know what you should do? You should take her back to the 1890's, when that phrase was last used.",disgust,neutral,neutral,4,0.589620053768158,20
+all_primary_wrong,975,1264,2,0,"Alright, well, be good, I love you.",joy,neutral,neutral,4,0.39044198393821716,7
+all_primary_wrong,976,1264,3,1,You kissed my best Ross! ...Or something to that effect.,anger,joy,joy,5,0.8869856595993042,10
+all_primary_wrong,977,1264,4,0,"O-kay. Look, it, it was stupid.",sadness,disgust,disgust,3,0.3546680510044098,6
+all_primary_wrong,978,1264,5,1,Really stupid.,anger,disgust,disgust,5,0.5834051966667175,2
+all_primary_wrong,979,1264,6,0,Really stupid.,sadness,disgust,disgust,4,0.5217258930206299,2
+all_primary_wrong,980,1264,7,0,And I don't even know how it happened.,sadness,surprise,surprise,5,0.6925269365310669,8
+all_primary_wrong,982,1264,9,0,Are we okay now?,fear,neutral,neutral,5,0.7258898019790649,4
+all_primary_wrong,983,1264,10,1,Yeah. No. No...,anger,neutral,neutral,5,0.8705651760101318,3
+newly_wrong_by_MV5,984,1264,11,2,"Ah, the forbidden love of a man and his door.",neutral,neutral,joy,4,0.48809394240379333,10
+all_primary_wrong,985,1264,12,3,"Shh. He did it. He told her off, and not just about the kiss, about everything.",neutral,anger,anger,5,0.5607532262802124,16
+all_primary_wrong,987,1264,14,3,"No, no. He said ""When are you gonna grow up and start being a mom?""",neutral,anger,anger,5,0.504085123538971,15
+all_primary_wrong,991,1265,3,0,"I also have to find a new video store, a new bank, a new adult bookstore, a new grocery store",disgust,neutral,neutral,4,0.5923463702201843,20
+newly_wrong_by_MV5,996,1265,8,1,"Dont worry Phoebe, youre gonna meet someone. If I can meet a great guy, so can you.",neutral,neutral,joy,3,0.448560506105423,17
+all_primary_wrong,999,1265,11,1,Are you kidding? This is where they get out stains! Okay? This is like,joy,surprise,surprise,5,0.5285937786102295,14
+all_primary_wrong,1002,1265,14,2,"Im sorry, its just that youre so incredibly beautiful.",surprise,sadness,sadness,5,0.4725664556026459,9
+all_primary_wrong,1003,1265,15,0,"Oh yeah well, Im sorry about that too, but what are you going to do?",neutral,sadness,sadness,5,0.8846943378448486,15
+all_primary_wrong,1004,1265,16,2,"I hope you dont think Im crazy but I feel like I was meant to pick this up, do you believe in that kind of thing?",joy,neutral,neutral,4,0.27415403723716736,26
+all_primary_wrong,1008,1265,20,1,"Ooh, an ink stain! Hey, can I watch how you get this out?",joy,surprise,surprise,5,0.8257627487182617,13
+all_primary_wrong,1022,1266,12,1,Oh! Oh! That's so hard.,surprise,sadness,sadness,5,0.7796071767807007,5
+all_primary_wrong,1023,1266,13,2,"Whoa-whoa you guys, it's not a cat!",anger,surprise,surprise,5,0.9426785707473755,7
+newly_wrong_by_MV5,1025,1266,15,4,"I give up you guys, I don't know what I'm going to do with this thing!",anger,anger,sadness,2,0.3960016071796417,16
+all_primary_wrong,1032,1267,5,1,"Thursdays clearly not good for ya, pick a day!",joy,sadness,disgust,2,0.305980920791626,9
+all_primary_wrong,1035,1268,2,2,"Excuse me little one, I have a very solid backhand.",anger,neutral,neutral,4,0.5835286974906921,10
+all_primary_wrong,1036,1268,3,1,Shielding your face and shrieking like a girl... is not a backhand.,disgust,anger,anger,5,0.6361230611801147,12
+all_primary_wrong,1037,1268,4,2,I was shrieking... like a Marine.,neutral,anger,anger,5,0.5853286981582642,6
+all_primary_wrong,1041,1269,2,0,"Hey, Knick fan, am I interested in your views on fatherhood? Uh, no.",anger,neutral,neutral,5,0.8750907778739929,13
+all_primary_wrong,1043,1269,4,0,Maybe you should.,anger,neutral,neutral,5,0.9580613970756531,3
+all_primary_wrong,1044,1269,5,1,"Good luck, and uh, take care, huh?",sadness,neutral,neutral,5,0.7953672409057617,7
+all_primary_wrong,1056,1270,5,1,"Umm, about that-that-that last move where the woman tripped you and then pinned you to the floor, what-what-what-what would you do next?",fear,neutral,neutral,4,0.3582875430583954,22
+all_primary_wrong,1058,1270,7,1,No. No-no. No. What would,anger,neutral,neutral,5,0.914832592010498,5
+all_primary_wrong,1067,1271,7,0,What?! Anything! Anything!,joy,surprise,surprise,5,0.8020298480987549,3
+all_primary_wrong,1069,1271,9,1,"This actor friend and he would kill me if he thought I was doing this umm, but umm would it be possible for him to get an audition for your movie say on Thursday?",fear,neutral,neutral,4,0.48035991191864014,34
+all_primary_wrong,1070,1271,10,0,Absolutely! But you-you would really feel better about me rejecting you if your actor friend can audition for my movie?,surprise,anger,anger,5,0.6936621069908142,20
+all_primary_wrong,1073,1272,1,1,"Hey, you guys. Listen, Im sorry that I was hogging the game beforeOh my God! Your friends have some unfortunate initials!",sadness,surprise,surprise,5,0.6253181099891663,21
+all_primary_wrong,1075,1272,3,1,Chandler sucks! He couldnt have gotten this good!,surprise,sadness,sadness,4,0.490960031747818,8
+all_primary_wrong,1077,1272,5,0,But Ben is coming over tonight and he cant see this.,fear,neutral,neutral,5,0.7880958914756775,11
+newly_correct_by_MV5,1078,1272,6,2,"Oh come on, by age seven kids have already seen orgies.  Was it just me?!",surprise,anger,surprise,2,0.29528114199638367,15
+all_primary_wrong,1084,1273,5,0,"Well, I like that idea.",joy,neutral,neutral,5,0.784633457660675,5
+all_primary_wrong,1088,1273,9,1,No.,disgust,neutral,neutral,5,0.9536610841751099,1
+all_primary_wrong,1089,1273,10,0,"Okay so you mean no as in, ""Gee Chandler, what an interesting idea. Lets discuss it before we reject it completely.""",joy,neutral,neutral,5,0.8948174715042114,21
+all_primary_wrong,1090,1273,11,1,"Oh, Im sorry. Of course I mean that. Interesting idea, umm, talk about it, but no.",disgust,neutral,neutral,4,0.4587330222129822,16
+all_primary_wrong,1091,1273,12,0,"So, thats it?",surprise,neutral,neutral,4,0.5842422246932983,3
+all_primary_wrong,1092,1273,13,1,I just dont think arcade games go in the beautiful guest room. The beautiful guest room is gonna be filled with antiques.,neutral,disgust,disgust,5,0.7059250473976135,22
+all_primary_wrong,1095,1273,16,0,"I dont have anything against the beautiful guest room, especially since everybody we know lives about 30 seconds away!",anger,neutral,neutral,4,0.4198685884475708,19
+all_primary_wrong,1099,1274,1,1,"Aww, me too. Now let's finish this and go to bed.",joy,neutral,neutral,4,0.6281052231788635,11
+newly_wrong_by_MV5,1104,1275,0,0,"I never sucked, I actually didn't want you to know how good I was!",neutral,neutral,anger,4,0.4224977493286133,14
+all_primary_wrong,1105,1275,1,1,Why?,surprise,neutral,neutral,4,0.6609209179878235,1
+all_primary_wrong,1111,1276,2,0,"No! No-no! He is totally incompetent. I called the chef who recommended him to me. He said, ""Ha-ha! Gotcha!""",disgust,anger,anger,5,0.7861498594284058,19
+all_primary_wrong,1114,1276,5,1,Because Im dumping him today.,neutral,anger,anger,5,0.4931498169898987,5
+all_primary_wrong,1117,1276,8,0,Just dont pick up your phone.,neutral,anger,anger,5,0.7554665803909302,6
+all_primary_wrong,1118,1276,9,1,"Then he comes over!  ""Im so worried about you."" Uck! Be a man!",disgust,anger,anger,4,0.5758441686630249,13
+all_primary_wrong,1119,1276,10,0,What? So now Im not allowed to fire him?,surprise,anger,anger,5,0.7953020930290222,9
+all_primary_wrong,1120,1276,11,1,"You cant fire him and dump him the same day, hell kill himself.",sadness,anger,anger,5,0.7104052305221558,13
+all_primary_wrong,1121,1276,12,0,"Okay well then, Ill fire him today and you go out with him for another week.",neutral,anger,anger,5,0.7714137434959412,16
+all_primary_wrong,1122,1276,13,1,"Are you kidding?! Another week with that sip, Ill kill",disgust,anger,anger,4,0.661281406879425,10
+all_primary_wrong,1123,1276,14,0,"Okay well, then well both do it today and hell just have to deal with it!",neutral,anger,anger,5,0.874804675579071,16
+all_primary_wrong,1124,1276,15,1,Okay. But the question is whos gonna go first. Cause whoever goes second is the bitch.,sadness,anger,anger,4,0.5405324101448059,16
+all_primary_wrong,1126,1277,1,1,"Well, I-I guess I gotta go.",sadness,neutral,neutral,4,0.5617690086364746,6
+all_primary_wrong,1130,1277,5,1,"Okay, good-bye. Good-bye.",sadness,neutral,neutral,5,0.8398067951202393,3
+all_primary_wrong,1133,1277,8,2,Chandler!,surprise,anger,anger,4,0.44321075081825256,1
+all_primary_wrong,1134,1277,9,1,Janice!,surprise,anger,anger,5,0.6171995401382446,1
+all_primary_wrong,1135,1277,10,1,There you are!,surprise,joy,joy,5,0.6665769219398499,3
+all_primary_wrong,1136,1277,11,1,There you are!,surprise,joy,joy,5,0.7195435166358948,3
+newly_correct_by_MV5,1137,1277,12,1,"I had to have one last kiss, and also-also you said that you were going to leave right after I got on the plane!",sadness,anger,sadness,3,0.31279316544532776,24
+all_primary_wrong,1138,1277,13,2,No! No! I wanna see you take-off.,neutral,anger,anger,3,0.27630311250686646,7
+all_primary_wrong,1145,1278,5,0,"Oh, my-my new assistant was very happy that I hired my new assistant.",neutral,joy,joy,5,0.9490982294082642,13
+all_primary_wrong,1147,1278,7,1,Oh hey!,surprise,neutral,joy,3,0.4090607762336731,2
+all_primary_wrong,1151,1278,11,1,"Hey, funny you should call.",joy,neutral,neutral,4,0.6066339015960693,5
+all_primary_wrong,1158,1278,18,1,"All right, bye!",anger,neutral,neutral,4,0.67111736536026,3
+newly_wrong_by_MV5,1162,1278,22,1,Why would they do that?! It was a good show right?!,surprise,surprise,anger,3,0.47115984559059143,11
+all_primary_wrong,1164,1279,1,1,I know. I like it up here.,joy,neutral,neutral,5,0.8283255100250244,7
+all_primary_wrong,1165,1279,2,0,I feel like were the only two people in the world.  Oops. Sorry.,joy,sadness,sadness,4,0.5589389204978943,13
+all_primary_wrong,1179,1280,0,0,What the hell was that?!,anger,surprise,surprise,5,0.788482666015625,5
+all_primary_wrong,1184,1280,5,1,"Im sorry I had to take such drastic measures to make my point, but Ilook, I just want you guys to be safe.",neutral,sadness,sadness,5,0.7081090807914734,23
+all_primary_wrong,1188,1281,3,1,Brenda a bee!,fear,joy,joy,5,0.6094419956207275,3
+all_primary_wrong,1191,1281,6,0,I think I know whats going on here.,disgust,neutral,neutral,5,0.7104305624961853,8
+all_primary_wrong,1192,1281,7,1,You do?,neutral,surprise,surprise,5,0.6582252383232117,2
+all_primary_wrong,1193,1281,8,0,"Look, I know it must be hard that your wife is a lesbian, but its wrong. Youre married.",disgust,sadness,sadness,2,0.33521392941474915,18
+all_primary_wrong,1196,1282,1,0,"No, no, no. What was that?",surprise,neutral,neutral,4,0.6903813481330872,6
+all_primary_wrong,1198,1282,3,0,"Well, people!",sadness,anger,anger,4,0.41882824897766113,2
+all_primary_wrong,1204,1283,1,1,"Ohh, God, nobody likes him, and hes so cheap, hed never fly to London in a million years.",disgust,sadness,sadness,4,0.5821475982666016,18
+all_primary_wrong,1208,1283,5,1,Yeah?,joy,neutral,neutral,4,0.6353057622909546,1
+all_primary_wrong,1213,1283,10,0,I dont think Id be comfortable with any of my old lovers there.,sadness,neutral,neutral,4,0.2967943251132965,13
+all_primary_wrong,1215,1283,12,0,"Oh, no-no, yknow I absolutely adore Rachel its just that, well it might be a awkward for you.",sadness,neutral,neutral,4,0.593720018863678,18
+all_primary_wrong,1223,1284,2,2,Hey! So how was the doctor?,neutral,joy,joy,5,0.6719037890434265,6
+all_primary_wrong,1227,1284,6,2,Oh.,joy,neutral,neutral,5,0.7957167625427246,1
+all_primary_wrong,1229,1284,8,0,"Oh no, I know I couldnt see it either at first, but its right umm  Ross, I lost it again.",joy,neutral,neutral,4,0.2668929100036621,20
+newly_wrong_by_MV5,1237,1285,7,1,Dr. Drake who?,neutral,neutral,surprise,4,0.5795161128044128,3
+all_primary_wrong,1242,1285,12,2,Hands!,neutral,anger,anger,5,0.7587011456489563,1
+all_primary_wrong,1244,1285,14,2,"Hes a patient of mine, Ive been treating him for years!",neutral,anger,anger,5,0.6478269696235657,11
+all_primary_wrong,1249,1285,19,0,No!,surprise,anger,anger,5,0.5868850946426392,1
+newly_correct_by_MV5,1262,1286,12,0,"Well, I-I gotta go break up with Bonnie.",sadness,neutral,sadness,3,0.43815433979034424,8
+newly_correct_by_MV5,1265,1286,15,0,"I cant-I cant stay here all night, and if I go in there shes-shes gonna wanna... do stuff.",fear,neutral,fear,3,0.24591660499572754,18
+all_primary_wrong,1266,1287,0,0,What happened?,surprise,neutral,neutral,4,0.6008961200714111,2
+all_primary_wrong,1278,1290,1,1,Hey!,neutral,joy,joy,5,0.5196889042854309,1
+newly_wrong_by_MV5,1283,1290,6,1,Huh? Uh,neutral,neutral,surprise,3,0.4590151309967041,2
+newly_correct_by_MV5,1284,1290,7,0,Dude! Dude!,surprise,anger,surprise,3,0.29522836208343506,2
+all_primary_wrong,1289,1290,12,1,After she gave me that big speech?!,surprise,anger,anger,5,0.647237241268158,7
+all_primary_wrong,1293,1291,1,1,Who cares? I repel women.,disgust,neutral,neutral,4,0.4075007140636444,5
+all_primary_wrong,1294,1291,2,0,No-no-no-no-no-no-no-no!!! You can't come in here! R-r-r-r-Ross is naked.,surprise,anger,anger,3,0.35284990072250366,9
+all_primary_wrong,1296,1292,0,0,Its yours!,neutral,joy,joy,5,0.7902897596359253,2
+all_primary_wrong,1297,1292,1,1,"Yeah well, Im-Im a slut.",sadness,neutral,neutral,4,0.29089081287384033,5
+all_primary_wrong,1303,1292,7,2,"Rachel! Well, you-youre not at home, youre-youre-youre right here.",surprise,neutral,neutral,4,0.5480102300643921,9
+newly_correct_by_MV5,1304,1292,8,1,"Yeah I know, and I bet you thought it would be weird. But its not!",joy,neutral,joy,4,0.40223076939582825,15
+all_primary_wrong,1306,1293,0,0,That part was perfect for me! I can't believe I didn't get it!,anger,surprise,surprise,5,0.5146482586860657,13
+all_primary_wrong,1314,1293,8,0,"Come on Ross be realistic, y'know? If I did write something, what are the chances I could get those guys to star in it?",sadness,neutral,neutral,5,0.71718430519104,24
+all_primary_wrong,1317,1293,11,0,I can't write!,anger,sadness,sadness,4,0.32500994205474854,3
+all_primary_wrong,1318,1293,12,0,"Y'know I mean I-I-I'm an actor, I don't have the discipline that takes, y'know?",sadness,neutral,neutral,4,0.5613104104995728,14
+all_primary_wrong,1331,1296,1,1,Why dont you just stop doing stupid things? Then you wouldnt have to apologize.,neutral,sadness,anger,3,0.3440513014793396,14
+all_primary_wrong,1332,1296,2,0,I would really love it if I could do both.,neutral,joy,joy,5,0.7568795680999756,10
+all_primary_wrong,1333,1296,3,1,"All right, II have to ask.",sadness,neutral,neutral,5,0.928551197052002,7
+all_primary_wrong,1334,1296,4,0,What?,neutral,surprise,surprise,5,0.8265832662582397,1
+all_primary_wrong,1335,1296,5,1,Are you gonna break up with me if I get fat again?,fear,sadness,sadness,5,0.44023606181144714,12
+all_primary_wrong,1338,1296,8,0,A hundred and forty-five pounds.,disgust,neutral,neutral,5,0.8847144842147827,5
+all_primary_wrong,1340,1297,1,1,"Heres Frannie. Hmm, wont she be happy to see me?",joy,neutral,neutral,4,0.646714448928833,10
+all_primary_wrong,1345,1297,6,1,Am I doing here? Why? Surprised to see me? Ross brought me. How do you like that?!,anger,surprise,surprise,5,0.8553134202957153,17
+all_primary_wrong,1346,1297,7,0,"Hi Frannie, congratulations.",neutral,joy,joy,5,0.7946474552154541,3
+all_primary_wrong,1355,1298,1,1,"Hey Chandler, what are you doing here?",surprise,neutral,neutral,4,0.43451225757598877,7
+all_primary_wrong,1357,1298,3,1,Yeah?,surprise,neutral,neutral,5,0.7503114342689514,1
+all_primary_wrong,1367,1299,0,0,"Hey! Oh listen, I was just clearing some space for your stuff.",joy,neutral,neutral,4,0.6963437795639038,12
+all_primary_wrong,1371,1299,4,0,What?! Over a stupid room!,surprise,anger,anger,5,0.5736922025680542,5
+newly_correct_by_MV5,1373,1299,6,0,"Oh no, yeah no, that parts great!",joy,sadness,joy,3,0.22356286644935608,7
+all_primary_wrong,1374,1300,0,0,Shut-out!!,surprise,anger,anger,5,0.9207619428634644,1
+all_primary_wrong,1375,1300,1,1,"Where are you guys going? Come on, one more game!",surprise,anger,anger,5,0.5811647772789001,10
+all_primary_wrong,1376,1300,2,2,"Uh, it's 2:30 in the morning!",sadness,anger,anger,5,0.7245596051216125,6
+all_primary_wrong,1379,1300,5,1,"Come on, I'll only use my left hand, huh?",anger,neutral,neutral,5,0.8242650032043457,9
+newly_correct_by_MV5,1384,1300,10,2,Oh yeah!,joy,neutral,joy,2,0.3368954062461853,2
+all_primary_wrong,1386,1302,0,0,Ohhh. Dont go.,sadness,neutral,neutral,3,0.3874019682407379,3
+newly_wrong_by_MV5,1387,1302,1,1,"No, I-I-I gotta go.",sadness,sadness,fear,2,0.39865896105766296,4
+all_primary_wrong,1388,1302,2,0,No. No! No! No!,sadness,fear,fear,5,0.5654363632202148,4
+all_primary_wrong,1389,1303,0,0,"Honey, honey, people are looking.",sadness,neutral,neutral,5,0.8233535885810852,5
+all_primary_wrong,1391,1303,2,0,"Yeah, um, Im, Im leaving now.",sadness,neutral,neutral,4,0.698434591293335,6
+all_primary_wrong,1392,1303,3,1,You cant leave! I have your shoe!,sadness,anger,anger,5,0.7654246687889099,7
+all_primary_wrong,1393,1303,4,0,Good-bye Chandler Bing.,sadness,neutral,neutral,4,0.6402608156204224,3
+all_primary_wrong,1396,1304,1,1,What?,neutral,surprise,surprise,5,0.7038198709487915,1
+all_primary_wrong,1400,1305,1,1,"What, wait, you mean like this?",neutral,surprise,surprise,5,0.7987161874771118,6
+all_primary_wrong,1401,1305,2,0,"Yeah, yeah. You can do it to.",surprise,neutral,neutral,5,0.9526166915893555,7
+all_primary_wrong,1408,1306,4,2,"It have a fear of heights, you go to the top of the building!",fear,anger,anger,4,0.5353134274482727,14
+all_primary_wrong,1415,1306,11,1,"Yeah, Joe, I assure you if I'm staring down the barrel of a gun, I'm pretty much peeing every which way.",fear,neutral,neutral,4,0.47112512588500977,21
+all_primary_wrong,1423,1307,7,2,Im missin picture time?!,joy,surprise,surprise,5,0.7147076725959778,4
+all_primary_wrong,1425,1307,9,0,"Okay. Okay, heres a good one of us.",joy,neutral,neutral,5,0.9433474540710449,8
+all_primary_wrong,1426,1307,10,1,Wow!,joy,surprise,surprise,5,0.9137606620788574,1
+newly_wrong_by_MV5,1428,1307,12,1,"Wow, it looks like a, like a holiday card yknow, with the tree in the middle and the skaters and the snow.",joy,joy,surprise,3,0.46817123889923096,22
+all_primary_wrong,1432,1307,16,0,"Yeah, yknow. Happy holidays from Mona and Ross. Itll be cute, okay?",joy,neutral,neutral,4,0.569752037525177,12
+all_primary_wrong,1433,1307,17,1,Okay.,joy,neutral,neutral,5,0.9779936671257019,1
+all_primary_wrong,1437,1308,0,0,"I mean, I dont feel like I even have a girlfriend anymore.",anger,sadness,sadness,5,0.8512629866600037,12
+newly_wrong_by_MV5,1442,1308,5,1,"Oh my God. I cannot keep having this same fight with you Ross! Look, urrgh, maybe we should take a break.",sadness,sadness,anger,2,0.3082241415977478,21
+all_primary_wrong,1445,1308,8,1,No. A break from us.,sadness,neutral,neutral,4,0.5738950967788696,5
+all_primary_wrong,1447,1309,1,1,"Oh uh, as it turns out, we cant do it. Monica has to work.",joy,neutral,neutral,3,0.361351877450943,14
+all_primary_wrong,1449,1309,3,1,Oh uh well tomorrows no good for her either.,neutral,sadness,sadness,5,0.6755629777908325,9
+all_primary_wrong,1450,1309,4,0,Oh? Why not?,neutral,surprise,surprise,5,0.597019374370575,3
+all_primary_wrong,1452,1309,6,0,"Whats going on Bing? Does uh, your wife have a problem with me or something?",anger,sadness,sadness,2,0.3508855104446411,15
+all_primary_wrong,1453,1309,7,1,Well now-now youre just talking crazy.,joy,anger,anger,5,0.5054206252098083,6
+newly_correct_by_MV5,1454,1309,8,0,So why cant the three of us go out together?,neutral,sadness,neutral,3,0.3399582505226135,10
+all_primary_wrong,1458,1309,12,1,Yknow what would really help me through this tough time is choking something. Can I choke ya?,anger,sadness,sadness,5,0.7206706404685974,17
+all_primary_wrong,1460,1309,14,0,"Now heres the plan, grab your coat, were going to a strip club.",joy,neutral,neutral,5,0.7389093637466431,13
+all_primary_wrong,1461,1309,15,1,"Oh no-no-no, Monica would freak.  But to hell with that bitch.",anger,disgust,disgust,5,0.40652480721473694,11
+all_primary_wrong,1462,1310,0,0,"Look at you, all sweet and innocent, sleeping like an angel...    with Emma's chubby little hands wrapped around ya.",neutral,joy,joy,5,0.6483029723167419,19
+all_primary_wrong,1471,1311,1,1,No. Sorry.,sadness,neutral,neutral,4,0.6220942735671997,2
+all_primary_wrong,1472,1311,2,0,Why?! Why?! He said hed call. Why hasnt he called?,sadness,anger,anger,3,0.3855067491531372,10
+newly_correct_by_MV5,1476,1311,6,0,Awkward? Why should he feel awkward?,surprise,sadness,surprise,4,0.4350261390209198,6
+all_primary_wrong,1478,1312,1,0,"Because if you feel uncomfortable with your friend dating someone you work for, there are always ways to fix...that.",anger,neutral,neutral,5,0.7934613227844238,19
+all_primary_wrong,1479,1313,0,0,And youre upset because you didnt make your best friend cry?,sadness,anger,anger,5,0.7766222357749939,11
+all_primary_wrong,1485,1313,6,1,Dont I deserve a few tears?!!,sadness,anger,anger,5,0.7493604421615601,6
+newly_correct_by_MV5,1487,1313,8,2,Hey!,anger,joy,anger,3,0.33166468143463135,1
+all_primary_wrong,1489,1313,10,2,Come on!,sadness,anger,anger,5,0.616436779499054,2
+all_primary_wrong,1491,1313,12,2,No more J-man and Channies!,sadness,anger,anger,5,0.7221872210502625,5
+all_primary_wrong,1495,1314,2,1,"Well it turns out she ah, she wants to get back together with me.",neutral,sadness,sadness,5,0.5673432350158691,14
+all_primary_wrong,1502,1314,9,2,So what do you say? Can I be your girlfriend again?,neutral,joy,joy,5,0.6139751076698303,11
+all_primary_wrong,1503,1314,10,1,"Yes, you can, very much.",joy,neutral,neutral,5,0.8630940914154053,5
+all_primary_wrong,1505,1315,0,0,"Ooh! I'm sorry! I think, I THINK, that may have missed the table!",joy,surprise,surprise,5,0.6488736271858215,13
+all_primary_wrong,1510,1315,5,1,DO YOU?,anger,neutral,neutral,5,0.7356780767440796,2
+all_primary_wrong,1512,1316,1,1,"Oh, come on.",disgust,neutral,neutral,5,0.9602453112602234,3
+all_primary_wrong,1513,1316,2,0,Hey!,sadness,joy,joy,5,0.6433206796646118,1
+all_primary_wrong,1514,1316,3,0,"All that stuff you said about true love, you were right, I mean, we did learn a lot from Mom and Dad!",joy,neutral,neutral,4,0.508698046207428,22
+all_primary_wrong,1515,1316,4,0,And that picture of Chi-Chi with her mischievous grin.,neutral,joy,joy,5,0.616843044757843,9
+all_primary_wrong,1525,1317,4,0,"Oh, you guys, with this joke. I gotta say, I know I cracked up, but Im not even sure I got it.",neutral,joy,joy,3,0.33639758825302124,22
+all_primary_wrong,1526,1317,5,2,"What, you didnt get it? The doctor is a monkey.",neutral,anger,anger,5,0.43399083614349365,10
+all_primary_wrong,1533,1318,3,1,"I dont know! But maybe if we keep that drawer shut, itll die.",disgust,neutral,neutral,4,0.3998635709285736,13
+all_primary_wrong,1534,1318,4,0,I cant believe were living here!,sadness,surprise,surprise,5,0.880730152130127,6
+all_primary_wrong,1536,1319,1,1,"No! She had the ring on, she seemed so excited, and then she  took her breast out.",anger,surprise,surprise,3,0.39172446727752686,17
+newly_correct_by_MV5,1537,1319,2,0,"Joey, you have to tell her what’s going on! And what did it  look like?!",surprise,anger,surprise,3,0.3772338926792145,15
+all_primary_wrong,1538,1319,3,1,I didn’t look at it. Stupid baby’s head was blocking most of  it.,anger,neutral,neutral,3,0.3042181432247162,13
+all_primary_wrong,1539,1319,4,0,Go and tell Rachel right now before Ross finds out.,sadness,neutral,neutral,5,0.5884016752243042,10
+all_primary_wrong,1549,1320,0,0,"Okay, umm, it's this tragic love story between Cathy and Heathcliff and umm, it takes place on like these really creepy mores in England.",sadness,neutral,neutral,4,0.6129745244979858,24
+all_primary_wrong,1552,1320,3,2,"Umm, well I would have to say that it's a, it's tragic love story.",neutral,sadness,sadness,5,0.7026568651199341,14
+all_primary_wrong,1557,1320,8,2,"Well, honey that was pretty obvious.",sadness,neutral,neutral,5,0.7804933190345764,6
+all_primary_wrong,1563,1320,14,1,Are you just repeating what I'm saying?,anger,neutral,neutral,4,0.5466545224189758,7
+all_primary_wrong,1574,1321,8,1,Wheres my ring? My dead grandmothers wedding ring? Where is it? Where is it?,fear,sadness,sadness,3,0.3147033452987671,14
+all_primary_wrong,1576,1321,10,2,Whats he talking about?,neutral,surprise,surprise,5,0.6868642568588257,4
+newly_correct_by_MV5,1579,1321,13,1,We know you took so just-just save yourself the time and confess!,anger,sadness,anger,4,0.4368450939655304,12
+all_primary_wrong,1580,1321,14,2,"Okay, who are you?",surprise,neutral,neutral,4,0.6678553819656372,4
+all_primary_wrong,1581,1321,15,2,The Hardy boys?,anger,neutral,neutral,5,0.639712393283844,3
+all_primary_wrong,1583,1321,17,2,"I make $1,600 a week doing what I do; any of you guys make that?",anger,neutral,neutral,5,0.8531357645988464,15
+all_primary_wrong,1590,1322,5,2,Why?! Why cant she marry me?!,surprise,anger,anger,5,0.6309459805488586,6
+all_primary_wrong,1594,1322,9,1,Hey!,anger,joy,joy,4,0.4745456576347351,1
+all_primary_wrong,1596,1322,11,1,Its Joey!,surprise,joy,joy,5,0.6004900932312012,2
+all_primary_wrong,1602,1322,17,1,Who? Who is it?,surprise,neutral,neutral,4,0.515925943851471,4
+all_primary_wrong,1603,1322,18,2,"About a month ago this guy spent the night with Rachel, I didnt see who it was but",disgust,neutral,neutral,5,0.9133709669113159,18
+newly_correct_by_MV5,1611,1323,3,1,I wanna see whats in your hand. I wanna see the trash.,disgust,neutral,disgust,3,0.33019164204597473,12
+all_primary_wrong,1616,1324,3,1,"Ross, I think we should stick to the routine, we dont wanna look stupid!",joy,neutral,neutral,4,0.43702489137649536,14
+all_primary_wrong,1618,1324,5,3,"Three, Two, One!",neutral,joy,joy,5,0.5251035094261169,3
+all_primary_wrong,1619,1324,6,2,Cut!,neutral,anger,anger,4,0.5036420822143555,1
+all_primary_wrong,1623,1325,1,1,"Oh no-no believe me, Im leaving as soon as possible!",neutral,fear,fear,5,0.504753589630127,10
+all_primary_wrong,1626,1326,1,1,No!,surprise,anger,anger,4,0.48518234491348267,1
+all_primary_wrong,1630,1326,5,1,Okay!,surprise,joy,joy,4,0.4237886369228363,1
+all_primary_wrong,1631,1326,6,1,Okay!,surprise,joy,joy,4,0.41351667046546936,1
+all_primary_wrong,1636,1326,11,1,"No-no, its not okay!",sadness,anger,anger,3,0.320033460855484,4
+all_primary_wrong,1637,1326,12,1,Its not!,sadness,anger,anger,5,0.6876853108406067,2
+all_primary_wrong,1638,1326,13,1,I mean you were just Youre so incredible!,sadness,joy,joy,5,0.8489192724227905,8
+all_primary_wrong,1639,1326,14,1,You went through all this time and effort to make this tape for me!,sadness,anger,anger,5,0.7753145694732666,14
+all_primary_wrong,1640,1326,15,1,"Yknow Im just gonnaI, I am gonna make this up to you!",joy,sadness,sadness,3,0.31108900904655457,12
+all_primary_wrong,1641,1326,16,1,I will!,sadness,joy,joy,4,0.5436985492706299,2
+all_primary_wrong,1646,1327,2,0,"Oh, thank you thats very helpful, Im glad you came over.",neutral,joy,joy,5,0.9012989401817322,11
+all_primary_wrong,1648,1327,4,2,Hi! Its me.,sadness,joy,joy,5,0.6795598268508911,3
+all_primary_wrong,1650,1327,6,2,"Really? Ive been thinking, this is crazy, I mean dont, dont you think we can work on this?",sadness,surprise,surprise,4,0.4207058250904083,18
+all_primary_wrong,1652,1327,8,2,Whos that?,surprise,neutral,neutral,4,0.556821882724762,2
+all_primary_wrong,1657,1327,13,2,Yeah! Got it!,anger,joy,joy,5,0.7774412035942078,3
+all_primary_wrong,1658,1327,14,3,"Hey, dinosaur guy, look at you, so sad. Come dance.",neutral,sadness,sadness,4,0.40957894921302795,10
+all_primary_wrong,1659,1327,15,2,"Ah, thats okay, thanks.",sadness,neutral,neutral,5,0.8830784559249878,4
+all_primary_wrong,1661,1327,17,2,"Look, I dont feel like dancing, I feel like having a drink. Okay?",sadness,neutral,neutral,4,0.5943381190299988,13
+all_primary_wrong,1666,1328,3,1,If this is your idea of sexy talk?,surprise,neutral,neutral,4,0.30604109168052673,8
+all_primary_wrong,1667,1328,4,0,"No seriously, yknow the contracts I gave you, did you overnight them?",fear,neutral,neutral,3,0.2949638068675995,12
+all_primary_wrong,1669,1328,6,0,Okay please tell me that this is just one of your jokes that you do that I dont get.,joy,anger,anger,5,0.5384248495101929,19
+all_primary_wrong,1670,1328,7,1,Like what?,neutral,surprise,surprise,5,0.7779828906059265,2
+all_primary_wrong,1671,1328,8,0,"Yknow, like the thing when you put the phone in your pants?",disgust,neutral,neutral,5,0.8928965330123901,12
+all_primary_wrong,1676,1328,13,1,"Rach, Im sorry, but you didnt give me any contracts!",surprise,anger,anger,5,0.7439068555831909,10
+all_primary_wrong,1678,1328,15,1,"Im telling you, you never gave them to me.",neutral,anger,anger,5,0.6248346567153931,9
+all_primary_wrong,1679,1328,16,0,"Yknow what Tag, if we went down to the office you would see those contracts sitting on your desk.",anger,neutral,neutral,5,0.933554470539093,19
+all_primary_wrong,1680,1328,17,1,"No, I would see you looking embarrassed because they are",anger,neutral,neutral,4,0.3557402193546295,10
+all_primary_wrong,1681,1328,18,0,Or maybe you would see me looking embarrassed because you are talking on the phone with your crotch!,disgust,anger,anger,4,0.6117838621139526,18
+all_primary_wrong,1683,1328,20,0,"No! Come on its late, were not gonna go down to the office.",anger,neutral,neutral,4,0.3656940162181854,13
+all_primary_wrong,1697,1331,6,2,"When youre done over there, we kinda have a situation over here too.",fear,neutral,neutral,5,0.9622364640235901,13
+all_primary_wrong,1700,1331,9,0,What do you mean?,surprise,neutral,neutral,3,0.4394409954547882,4
+all_primary_wrong,1703,1332,2,0,"Uh, what was that?",surprise,neutral,neutral,4,0.5854789614677429,4
+all_primary_wrong,1713,1333,8,0,"Well, she seems very nice and everything, but that whole thing about her coming all the way down here, just to see if I was okay?",anger,neutral,surprise,3,0.3397960066795349,26
+newly_correct_by_MV5,1714,1333,9,0,"I mean,... how needy is that?",disgust,neutral,disgust,3,0.34144818782806396,6
+all_primary_wrong,1724,1335,3,0,The charity's on fire!,fear,anger,anger,4,0.5029908418655396,4
+all_primary_wrong,1727,1335,6,0,"Thank you, I need that.",joy,neutral,neutral,4,0.6849380731582642,5
+all_primary_wrong,1730,1335,9,0,It's nine o'clock in the morning!,surprise,anger,anger,5,0.5878926515579224,6
+all_primary_wrong,1734,1336,3,1,"Oh, youre kidding me!",anger,surprise,surprise,5,0.7138468623161316,4
+all_primary_wrong,1740,1337,0,0,"Yeah, and it really freaked me out! And after a while I even tried to hurt you and it just spurred you on.",sadness,anger,anger,3,0.3057720363140106,23
+all_primary_wrong,1742,1337,2,0,Theres nothing sexual about this?,anger,surprise,surprise,5,0.7164080142974854,5
+all_primary_wrong,1743,1337,3,0,Oo God!,sadness,surprise,surprise,5,0.7182674407958984,2
+all_primary_wrong,1744,1337,4,0,What are you looking at?!,anger,surprise,surprise,5,0.757672905921936,5
+all_primary_wrong,1746,1337,6,1,"Oh myThis is so embarrassing. Oh my God, Im never gonna get massaged again!",fear,sadness,sadness,4,0.37670090794563293,14
+all_primary_wrong,1747,1337,7,0,"No, you cant let this stop you from getting massages!",sadness,anger,anger,5,0.8305026888847351,10
+all_primary_wrong,1748,1337,8,0,"No look, I have, I have lots of clients that make the same noises you do!",neutral,anger,anger,5,0.7465043067932129,16
+all_primary_wrong,1751,1337,11,1,Are you sure?,surprise,neutral,neutral,4,0.42091554403305054,3
+all_primary_wrong,1757,1338,2,0,Ezel? Ezel? Ezel?,surprise,neutral,neutral,4,0.4486830532550812,3
+all_primary_wrong,1758,1338,3,1,"Hey Ross! Listen, do you want to go see that new Imax movie on tide pools?",joy,neutral,neutral,5,0.7956497073173523,16
+all_primary_wrong,1763,1339,0,0,"Ah, no-no-no just Ross. Ross and Joey is embarrassing enough.",disgust,sadness,sadness,2,0.23644086718559265,10
+all_primary_wrong,1764,1339,1,1,"Uh actually, sorry I cant even make it. Im seeing Mona again tonight.",neutral,sadness,sadness,5,0.7447679042816162,13
+newly_wrong_by_MV5,1768,1340,1,1,"Well umm, that one is pretty but uh, I just, I just love this fabric  Sorry.",neutral,neutral,joy,3,0.43152540922164917,16
+all_primary_wrong,1776,1341,0,0,What?,neutral,surprise,surprise,5,0.7503137588500977,1
+all_primary_wrong,1784,1341,8,0,"Hey, that woman's got an ass like Carol's!  What? Thought we were trying to find stuff.",joy,surprise,surprise,5,0.8342587351799011,16
+newly_correct_by_MV5,1785,1342,0,0,All right!,joy,neutral,joy,4,0.5291089415550232,2
+newly_correct_by_MV5,1787,1342,2,0,"Hands down, best Abbey Ive ever seen.",joy,neutral,joy,4,0.6117534041404724,7
+all_primary_wrong,1791,1342,6,1,"I think its great. Its great. Yknow, theyre thinking of changing the name of this place.",neutral,joy,joy,5,0.746806263923645,16
+all_primary_wrong,1800,1344,0,0,"Eh..., I dont, I dont know.",sadness,neutral,neutral,5,0.7014394402503967,6
+all_primary_wrong,1802,1344,2,0,"Well, as old as he is in dog years, do you think Snoopy should still be allowed to fly this thing?",sadness,neutral,neutral,4,0.3615640103816986,21
+all_primary_wrong,1806,1344,6,1,"Oh, sure! Do you need me to train somebody new?",joy,neutral,neutral,5,0.6977292895317078,10
+all_primary_wrong,1808,1344,8,1,"Eh, do you believe that?",surprise,neutral,neutral,4,0.5028900504112244,5
+all_primary_wrong,1810,1345,0,0,"Hey honey, you got the kind with the little girl, you said we were gonna to get the kind with the baby.",anger,neutral,neutral,5,0.848908007144928,22
+all_primary_wrong,1812,1345,2,0,"No, the little girl creeps me out.",anger,disgust,disgust,5,0.7581037878990173,7
+all_primary_wrong,1814,1345,4,0,Why would the baby creep me out?,anger,surprise,surprise,5,0.5843053460121155,7
+all_primary_wrong,1815,1345,5,1,Why would the little girl creep you out?,anger,surprise,surprise,5,0.5955086350440979,8
+newly_correct_by_MV5,1823,1346,1,0,Im on time!,joy,neutral,joy,3,0.49491867423057556,3
+all_primary_wrong,1827,1347,0,0,"Yeah, all right. All right! Just keep walkin'! All right?",anger,neutral,neutral,4,0.38799235224723816,10
+all_primary_wrong,1828,1347,1,0,"Ross! What are you I'm sorry sir. I just, I think he just really likes you.",neutral,surprise,surprise,5,0.6322972178459167,16
+newly_wrong_by_MV5,1829,1347,2,1,Hey! Y'know that teacher who had a baby with her student?,neutral,neutral,surprise,3,0.421543687582016,11
+all_primary_wrong,1832,1348,0,0,"Okay look, don't...don't be mad okay?",fear,neutral,neutral,4,0.26245081424713135,6
+all_primary_wrong,1836,1348,4,0,Do you want me to be afraid of you?,neutral,anger,anger,5,0.5272521376609802,9
+all_primary_wrong,1839,1348,7,1,"I know I have this weird thing where I want everything to be in the perfect place, but I'd never expect you to worry about that.",joy,neutral,neutral,5,0.7999971508979797,26
+all_primary_wrong,1841,1348,9,1,Of course!,neutral,joy,joy,5,0.7093891501426697,2
+all_primary_wrong,1842,1348,10,0,Oh well you're the best. You come here to me.,joy,neutral,neutral,5,0.7707202434539795,10
+all_primary_wrong,1845,1349,1,1,"A Magic Eight ball?! You can't be serious, you can't make this decision with a toy!",disgust,surprise,surprise,5,0.8122667670249939,16
+all_primary_wrong,1846,1349,2,2,"Ooh, it's not a toy.",anger,neutral,surprise,3,0.3306958079338074,5
+all_primary_wrong,1850,1349,6,0,'Cause I-I got nothing!,anger,fear,fear,5,0.47833192348480225,4
+all_primary_wrong,1851,1349,7,0,"All right, don't be shy, any suggestion will do.",anger,neutral,neutral,5,0.890832245349884,9
+all_primary_wrong,1854,1349,10,0,"Magic 8 Ball, should I never see Rachel again?",neutral,sadness,sadness,5,0.715271532535553,9
+newly_correct_by_MV5,1856,1349,12,0,Later is not good enough.,anger,neutral,anger,3,0.4736533761024475,5
+newly_correct_by_MV5,1858,1349,14,0,What the hell!,anger,surprise,anger,3,0.5059158802032471,3
+all_primary_wrong,1871,1351,4,3,"What are you still doing here? She just broke up with the guy, it's time for you to swoop in!",surprise,anger,anger,5,0.8353051543235779,20
+all_primary_wrong,1874,1351,7,2,"You gotta make sure that when Paolo walks out of there, the first guy Rachel sees is you, She's gotta know that you're everything he's not!",joy,anger,anger,5,0.4945007264614105,26
+all_primary_wrong,1877,1351,10,3,She's distraught.,neutral,sadness,sadness,5,0.6535735726356506,2
+all_primary_wrong,1879,1351,12,3,"You pick up the pieces, and then you usher in the age of Ross!",joy,anger,anger,4,0.5814759135246277,14
+all_primary_wrong,1881,1352,1,1,"Oh, how did it go?",sadness,neutral,neutral,5,0.7630329728126526,5
+all_primary_wrong,1882,1352,2,0,"Well, I did my best to convince him that Im not some crazy girl who is dying to get marriedIm just going through a hard time.",neutral,sadness,sadness,5,0.8165395259857178,26
+all_primary_wrong,1884,1352,4,0,"Well uh, his answering machine was",sadness,neutral,neutral,5,0.8563778400421143,6
+all_primary_wrong,1885,1352,5,2,"Ohh, sweetie!  Hey, I bet you anything that hes gonna call you again.",sadness,joy,joy,5,0.8339160680770874,13
+all_primary_wrong,1886,1352,6,0,"Yeah, maybe, but I dont think I even care.",sadness,neutral,neutral,5,0.8040785789489746,9
+all_primary_wrong,1889,1352,9,1,"Yeah, maybe.",sadness,neutral,neutral,5,0.9345147013664246,2
+all_primary_wrong,1890,1352,10,0,And I-I am just trying to figure out why.,sadness,neutral,neutral,4,0.5468696355819702,9
+all_primary_wrong,1891,1352,11,1,Any luck?,sadness,neutral,neutral,5,0.7831903100013733,2
+all_primary_wrong,1892,1352,12,0,"Well, yeah, yknow how Ross and I were on again, off again, on again, off again?",sadness,neutral,neutral,4,0.6745893955230713,16
+all_primary_wrong,1893,1352,13,0,"I guess I just figured that somewhere down the road, we would be on again.",sadness,neutral,neutral,5,0.9006025195121765,15
+all_primary_wrong,1894,1352,14,2,Again. Yknow what? I think we all did.,sadness,neutral,neutral,5,0.8952027559280396,8
+all_primary_wrong,1896,1353,0,0,I dont get it!,surprise,anger,anger,5,0.7786732316017151,4
+newly_wrong_by_MV5,1898,1353,2,0,"And if she didnt take it, and I didnt take it; and you  didnt take it, then who did?",anger,anger,neutral,3,0.391115665435791,19
+newly_wrong_by_MV5,1900,1353,4,0,Were trying to think!,anger,anger,neutral,2,0.29975461959838867,4
+all_primary_wrong,1909,1354,8,0,"Oh yeah?  If I cant, Ill knock five bucks off the price off the unit.",anger,neutral,neutral,5,0.7940707206726074,15
+all_primary_wrong,1911,1354,10,0,Okay.  See?! I told ya!,surprise,joy,joy,4,0.5051193833351135,5
+all_primary_wrong,1921,1356,0,0,I think I brought back half of the beach in my hair. It was so much easier when I used to shave my head.,anger,neutral,neutral,4,0.49417054653167725,24
+all_primary_wrong,1929,1356,8,0,"Y'know what, I should do it.",joy,neutral,neutral,5,0.9639945030212402,6
+all_primary_wrong,1932,1356,11,1,"Awww, stop. Come on. Now go shave that head!",neutral,disgust,disgust,4,0.5716888308525085,9
+all_primary_wrong,1934,1357,0,0,"Oh, Monica. You are not still going over that thing.",sadness,surprise,surprise,5,0.5010214447975159,10
+all_primary_wrong,1938,1357,4,1,"Look at this, look.",anger,neutral,neutral,4,0.5130364298820496,4
+all_primary_wrong,1939,1357,5,1,She buys tickets for plays that I wanna see.,anger,neutral,neutral,4,0.6687805652618408,9
+all_primary_wrong,1940,1357,6,1,"She, she buys clothes from stores that I'm intimidated by the sales people.",anger,neutral,disgust,4,0.4523492157459259,13
+newly_wrong_by_MV5,1942,1357,8,0,You're not an artist.,neutral,neutral,anger,3,0.4370853304862976,4
+all_primary_wrong,1943,1357,9,1,"Yeah, well I might be if I had the supplies! I mean, I could do all this stuff. Only I don't.",anger,neutral,neutral,4,0.48976635932922363,21
+all_primary_wrong,1944,1358,0,0,I can't believe you would actually say that. I would much rather be Mr.Peanut than Mr.Salty.,surprise,disgust,disgust,5,0.6518225073814392,16
+all_primary_wrong,1945,1358,1,1,"No way! Mr.Salty is a sailor, all right, he's got to be, like, thetoughest snack there is.",anger,disgust,disgust,4,0.3774048388004303,17
+all_primary_wrong,1947,1358,3,3,Oh my God. You guys! You gotta come see this! There's some creep out there with a telescope!,fear,surprise,surprise,5,0.7789660692214966,18
+all_primary_wrong,1956,1359,4,3,"Y'know, how did I get this reputation as a dropper? Okay? I'm",anger,neutral,neutral,4,0.4418162405490875,12
+newly_wrong_by_MV5,1957,1360,0,0,"Ah, oh God. Oh, honey, oh that's OK.",sadness,sadness,fear,3,0.4733177125453949,8
+all_primary_wrong,1958,1360,1,1,"What. Oh no, you just rolled over the juice box.",sadness,surprise,surprise,5,0.8362371325492859,10
+all_primary_wrong,1960,1361,1,0,I just saw a woman breast feeding both of her twins at the same time. it is like a freak show up here.,neutral,surprise,surprise,3,0.26136326789855957,23
+all_primary_wrong,1963,1361,4,0,What is it? Hey!,sadness,surprise,surprise,4,0.4861092269420624,4
+all_primary_wrong,1964,1361,5,1,Really its nothing. Im just,sadness,neutral,neutral,4,0.584938108921051,5
+all_primary_wrong,1970,1361,11,1,"Im just saying that yknow, someday Ross is gonna meet somebody andhes gonna have his own life. Right?",sadness,neutral,neutral,4,0.6798160076141357,19
+all_primary_wrong,1973,1362,0,0,Bob. Bob! Bob!!!  What the hell are you doing?!,surprise,anger,anger,5,0.6490376591682434,9
+all_primary_wrong,1974,1362,1,1,"I just found out this is Chandlers office! Come on Toby, give me a hand!",joy,anger,surprise,3,0.42227622866630554,15
+all_primary_wrong,1975,1363,0,0,"Chandler, we said we would meet at the coffeehouse at six.",anger,neutral,neutral,5,0.9762492179870605,11
+newly_wrong_by_MV5,1977,1363,2,0,We said six!,anger,anger,surprise,3,0.36611518263816833,3
+all_primary_wrong,1979,1363,4,0,"Yeah and if I had seven, maybe I wouldve said something like this, ""Wow! My boyfriends such a wise assseven!""",anger,joy,joy,5,0.8841041326522827,20
+all_primary_wrong,1981,1363,6,1,Oh my good God.,disgust,surprise,surprise,5,0.8333994746208191,4
+all_primary_wrong,1982,1363,7,2,I know what time you said.,joy,neutral,neutral,5,0.9655641317367554,6
+all_primary_wrong,1986,1364,1,1,"Well, what did he do?",surprise,neutral,neutral,5,0.8403944969177246,5
+all_primary_wrong,1988,1364,3,1,Joey!,surprise,anger,anger,5,0.6439316868782043,1
+all_primary_wrong,1989,1364,4,2,"Whoa-whoa-whoa-whoa, I-IHey! I did",anger,surprise,surprise,5,0.8589855432510376,4
+all_primary_wrong,1995,1365,2,1,Every moment is precious.,sadness,neutral,neutral,4,0.392200767993927,4
+all_primary_wrong,1999,1365,6,1,"On no! No! Its not good-bye, Im not leaving until you get on that plane.",sadness,anger,anger,5,0.632021963596344,15
+all_primary_wrong,2000,1366,0,0,"No, Im afraid I wont be able to make love as well as him.",anger,sadness,sadness,3,0.38641557097435,14
+all_primary_wrong,2006,1366,6,0,Yeah?,surprise,neutral,neutral,5,0.7362011075019836,1
+all_primary_wrong,2013,1367,1,1,"Come on Treeger, dont say that.",sadness,joy,joy,3,0.2314823865890503,6
+all_primary_wrong,2026,1368,6,0,Youre right! Youre right. Dont say it.,sadness,anger,anger,5,0.4654565453529358,7
+all_primary_wrong,2027,1368,7,1,I-I do though.,sadness,neutral,neutral,5,0.7495644688606262,3
+all_primary_wrong,2028,1368,8,0,I do too.,sadness,neutral,neutral,5,0.8807383179664612,3
+all_primary_wrong,2030,1368,10,0,"Okay, nows not the time Joey. All right? You can yell at me tomorrow.",sadness,neutral,neutral,4,0.4922160804271698,14
+all_primary_wrong,2032,1369,1,1,I cant believe youre getting married!,joy,surprise,surprise,5,0.8804402947425842,6
+all_primary_wrong,2040,1370,5,1,No!,neutral,anger,anger,4,0.3477744460105896,1
+all_primary_wrong,2041,1370,6,1,"But we-we didnt havesex-uh, did we?",fear,neutral,neutral,4,0.3798503577709198,7
+all_primary_wrong,2045,1370,10,0,"Ohh, I mean, we were really drunk. Im just glad we didnt do anything stupid.",neutral,joy,joy,5,0.545915961265564,15
+all_primary_wrong,2047,1371,0,0,What are we gonna do?,neutral,fear,fear,4,0.5762337446212769,5
+all_primary_wrong,2051,1372,1,1,"Janice, what umm, what are you doing here?",sadness,surprise,surprise,5,0.79414963722229,8
+all_primary_wrong,2052,1373,0,0,Whats that smell?,disgust,neutral,neutral,4,0.7166641354560852,3
+all_primary_wrong,2053,1373,1,1,I know!,anger,joy,joy,5,0.7520028352737427,2
+all_primary_wrong,2058,1374,4,0,"Yeah, I know...  ..I'm I'm just not that bright either.",sadness,neutral,neutral,4,0.5862855911254883,10
+all_primary_wrong,2066,1375,7,0,Im making him a,joy,neutral,neutral,5,0.7873476147651672,4
+newly_correct_by_MV5,2069,1375,10,0,I thought I was making him filet mignon?,surprise,neutral,surprise,3,0.44349244236946106,8
+all_primary_wrong,2071,1375,12,1,"And then you realised if you  bitched about it, then you  would stop cooking, and you  would have to make your famous baked potato and Diet Coke.",anger,neutral,neutral,4,0.6023731827735901,27
+all_primary_wrong,2073,1376,0,0,"Chandler! It happens to lots of guys! You-you-you were probably tired, you had a lot of champagne, dont worry about it!",sadness,neutral,neutral,4,0.3256649672985077,21
+all_primary_wrong,2074,1376,1,1,"Im not worried, Im uh, Im fascinated.",fear,neutral,neutral,4,0.6479315161705017,7
+all_primary_wrong,2076,1376,3,1,"Which is funny because in high school I uh, I-I failed Biology and tonight Biology failed me.",fear,neutral,neutral,4,0.32814159989356995,17
+all_primary_wrong,2092,1378,3,3,Of course not.,sadness,neutral,neutral,5,0.7953054904937744,3
+all_primary_wrong,2096,1379,1,1,Good.,joy,neutral,neutral,5,0.7233913540840149,1
+all_primary_wrong,2098,1379,3,1,"Yknow, I wish I could get him to open up a little bit, share some feelings.",sadness,neutral,neutral,4,0.6665657162666321,16
+all_primary_wrong,2100,1379,5,1,So what are you saying.  I should run him under hot water and bang his head against a table?,surprise,neutral,anger,4,0.3695564568042755,19
+all_primary_wrong,2104,1380,0,0,"Okay, Ben, I wont tell your daddy that you had ice cream for dinner, if you dont tell about our little bonking incident.",fear,neutral,neutral,4,0.6656670570373535,23
+newly_wrong_by_MV5,2109,1381,1,1,Cant I just look at the handles on them?,neutral,neutral,anger,3,0.5095670223236084,9
+all_primary_wrong,2117,1381,9,1,Im gonna give you my weeks notice.,sadness,neutral,neutral,4,0.4415901005268097,7
+all_primary_wrong,2119,1381,11,1,"Gunther, I quit.",sadness,neutral,neutral,3,0.31581613421440125,3
+all_primary_wrong,2120,1381,12,2,Does this mean were gonna have to start paying for coffee?,surprise,sadness,sadness,4,0.4370250403881073,11
+all_primary_wrong,2130,1382,9,0,"Okay.  God yknow, if someone told me a week ago that I would be peeing in Joey Tribbianis apartment",joy,neutral,neutral,3,0.3145960569381714,19
+all_primary_wrong,2138,1383,6,3,"Well, I sorta did a stupid thing last night.",neutral,sadness,sadness,4,0.47849851846694946,9
+all_primary_wrong,2139,1383,7,4,What stupid thing did you do?,neutral,anger,anger,3,0.4403699040412903,6
+all_primary_wrong,2144,1384,3,0,I love you both.,neutral,joy,joy,5,0.847459614276886,4
+all_primary_wrong,2146,1384,5,1,Hey!,surprise,joy,joy,5,0.5282352566719055,1
+all_primary_wrong,2147,1384,6,0,Hey!,surprise,joy,joy,4,0.47245141863822937,1
+all_primary_wrong,2150,1384,9,1,"Okay, good, good, good, cause, good, cause I was kinda having second thoughts too.",fear,neutral,neutral,4,0.4270465075969696,14
+all_primary_wrong,2151,1384,10,0,Okay. And its not just chicks y'know? Its all kinds of other animals!,disgust,anger,anger,4,0.38067448139190674,13
+all_primary_wrong,2152,1384,11,1,"Thats horrible! Well, you did the right thing man.",disgust,sadness,sadness,5,0.8765961527824402,9
+all_primary_wrong,2164,1385,9,3,Hi!,sadness,joy,joy,5,0.9077560305595398,1
+all_primary_wrong,2167,1386,2,1,Fish!,surprise,joy,joy,5,0.6560616493225098,1
+all_primary_wrong,2169,1386,4,1,"Yes, but I wanted you to want to live with me, but okay, if you're having so much fun over here",sadness,neutral,neutral,4,0.6683322787284851,21
+all_primary_wrong,2178,1386,13,0,Um...  Done!,neutral,joy,joy,5,0.844433069229126,2
+all_primary_wrong,2182,1387,3,1,Hot coffee!!!,surprise,joy,joy,5,0.7249739170074463,2
+all_primary_wrong,2186,1387,7,1,Huh?,anger,neutral,surprise,3,0.4960399568080902,1
+all_primary_wrong,2190,1387,11,1,Hey!,surprise,joy,joy,5,0.6123380064964294,1
+all_primary_wrong,2195,1389,0,0,Mmmm. Good.,joy,neutral,neutral,4,0.6311469078063965,2
+all_primary_wrong,2199,1390,3,1,"I don't know. We're talking about whipped fish, Monica. I'm just happy I'm keeping it down, y'know?",disgust,neutral,neutral,5,0.9101130962371826,17
+all_primary_wrong,2201,1390,5,3,"Eight and a half hours of aptitude tests, intelligence tests, personality tests... and what do I learn?",disgust,sadness,neutral,2,0.23464958369731903,17
+all_primary_wrong,2202,1390,6,3,"""You are ideally suited for a career in data processing for a large multinational corporation.""",anger,neutral,neutral,5,0.9093567132949829,15
+all_primary_wrong,2205,1390,9,2,"Oh Chandler, I know, I know... oh, hey! You can see your nipples through this shirt!",sadness,surprise,surprise,4,0.33127883076667786,16
+all_primary_wrong,2206,1390,10,0,"Here you go, maybe this'll cheer you up.",joy,neutral,neutral,5,0.925773561000824,8
+all_primary_wrong,2209,1391,1,1,"Well, that doesn't mean she can't look nice!",sadness,neutral,neutral,4,0.4228076934814453,8
+newly_wrong_by_MV5,2212,1391,4,0,Here's my retainer!,neutral,neutral,joy,3,0.3847750425338745,3
+all_primary_wrong,2214,1392,1,1,No. This is just part of a dare devil game that I play called wait until the last moment before I burst and die.,anger,neutral,neutral,5,0.792641818523407,24
+all_primary_wrong,2229,1393,4,2,That was a great scene! And-and-and that slap looks so real! How do you do that?,surprise,joy,joy,5,0.7274885177612305,16
+all_primary_wrong,2231,1393,6,0,Can I get some ice here?!,sadness,anger,anger,5,0.5255163311958313,6
+all_primary_wrong,2234,1393,9,2,"No. No, Im Joey Tribbiani; we did a scene together yesterday. I-Im the guy in the coma!",joy,surprise,surprise,3,0.32031285762786865,17
+all_primary_wrong,2240,1393,15,2,"Oh uh, one of the writers.",sadness,neutral,neutral,5,0.943166196346283,6
+all_primary_wrong,2241,1393,16,3,Which one? Was it bald or was it tall?,surprise,neutral,neutral,5,0.7592863440513611,9
+all_primary_wrong,2249,1394,7,1,"Yknow, you look familiar. Do I know you from somewhere?",surprise,neutral,neutral,4,0.540692925453186,10
+all_primary_wrong,2251,1394,9,1,Oh! Maybe its because Im on television. Im an actor on,joy,neutral,neutral,4,0.40225428342819214,11
+newly_correct_by_MV5,2258,1395,1,0,It's been fourteen and a half minutes and you still have not said one word.,anger,neutral,anger,3,0.3941716253757477,15
+all_primary_wrong,2259,1395,2,0,"Oh God, do something.",anger,fear,fear,5,0.5481388568878174,4
+all_primary_wrong,2260,1395,3,0,"Just make contact, smile!",anger,joy,joy,5,0.8788068890571594,4
+all_primary_wrong,2262,1395,5,0,You're definitely scaring here.,neutral,fear,fear,5,0.4473058581352234,4
+all_primary_wrong,2269,1396,4,0,So when do you imagine you gave them to me? In the morning or in the afternoon?,anger,neutral,neutral,5,0.7932112216949463,17
+all_primary_wrong,2277,1397,6,2,"Well lets see, there was the guy with the ferrets, thats plural.",disgust,neutral,neutral,5,0.8727213144302368,12
+all_primary_wrong,2285,1397,14,3,"Ross , foot on the floor or come over no more!",neutral,anger,anger,5,0.8526336550712585,11
+all_primary_wrong,2286,1397,15,0,"Sure, your dresser is missing but this she notices.",anger,neutral,neutral,5,0.7605633735656738,9
+all_primary_wrong,2287,1397,16,3,What?,neutral,surprise,surprise,5,0.7682074904441833,1
+all_primary_wrong,2292,1397,21,0,"Yeah, y'know how I have you guys, well she doesnt really have any close friends that are just hers, but last week she meet this woman at the gym, Susan something, and they really hit it off, and I-I-I think its gonna make a difference",joy,neutral,neutral,4,0.4535697102546692,45
+all_primary_wrong,2293,1398,0,0,Hey!,neutral,joy,joy,5,0.6050815582275391,1
+all_primary_wrong,2294,1398,1,1,Hi!,neutral,joy,joy,5,0.8923662900924683,1
+all_primary_wrong,2296,1398,3,1,"Oh, just some pictures I made and hung up. I thought theyd brighten up the place. They do dont you think?",joy,neutral,neutral,4,0.6690245866775513,21
+all_primary_wrong,2300,1399,2,0,Thats crazy.,surprise,anger,anger,4,0.3622508645057678,2
+all_primary_wrong,2304,1399,6,1,Its me Rhonda!,neutral,joy,joy,5,0.5868772864341736,3
+all_primary_wrong,2305,1399,7,1,From PS-129!,neutral,joy,joy,5,0.5258769989013672,2
+all_primary_wrong,2316,1400,4,0,"Ill bet your thinking, Whats an intelligent girl who wants to be in fashion, doing making coffee? Eh?",surprise,neutral,neutral,4,0.46665889024734497,18
+all_primary_wrong,2318,1402,0,0,Eh.,joy,neutral,neutral,5,0.9623354077339172,1
+all_primary_wrong,2326,1403,0,0,"Well, I y'know, I was just, umm, I was just thinking and hoping, that umm, maybe youd want to get back together?",fear,sadness,neutral,3,0.35295718908309937,22
+all_primary_wrong,2331,1403,5,2,"Wow, that was kinda brutal.",surprise,disgust,disgust,4,0.39405038952827454,5
+all_primary_wrong,2332,1403,6,1,"Well okay, let this be a lesson to all of you, all right.",neutral,anger,anger,5,0.7253379225730896,13
+all_primary_wrong,2333,1403,7,1,"Once you, once you betray me, I become like the ice woman, yknow.",neutral,sadness,anger,3,0.4929136335849762,13
+newly_wrong_by_MV5,2334,1403,8,1,"Very cold, hard, unyielding, y'know nothing,",neutral,neutral,anger,3,0.4317317008972168,6
+all_primary_wrong,2336,1404,1,1,"I'm, I'm really sorry.",neutral,sadness,sadness,5,0.8775492906570435,4
+all_primary_wrong,2338,1404,3,1,Relieved?,surprise,neutral,neutral,4,0.5129813551902771,1
+all_primary_wrong,2340,1405,0,0,"Oh my God! If you say that one more time,",anger,surprise,surprise,4,0.40672051906585693,10
+all_primary_wrong,2345,1405,5,1,Does that seem like something you can do.,anger,neutral,neutral,5,0.8899382948875427,8
+all_primary_wrong,2349,1405,9,0,If you bring this up now youre gonna wreck the best thing that even happened to you.,neutral,anger,anger,5,0.45684993267059326,17
+all_primary_wrong,2350,1405,10,1,"Yeah, I know.",sadness,neutral,neutral,5,0.8869313597679138,3
+all_primary_wrong,2351,1405,11,1,"I mean, no, youre right.",sadness,neutral,neutral,5,0.8774038553237915,5
+all_primary_wrong,2354,1405,14,2,"Sure, its hard to forget!",neutral,anger,anger,5,0.559151291847229,5
+all_primary_wrong,2355,1405,15,2,But that doesnt mean you have to talk about it!,neutral,anger,anger,5,0.9241836667060852,10
+all_primary_wrong,2356,1405,16,2,"A lot of things happened on that trip that we should never,  ever talk about.",neutral,anger,anger,4,0.4064609110355377,15
+all_primary_wrong,2358,1405,18,2,"Its between us and the sea, Ross!",neutral,anger,anger,5,0.9438987374305725,7
+all_primary_wrong,2359,1406,0,0,I didnt think you were gay. I do now.,joy,neutral,neutral,3,0.3594720661640167,9
+all_primary_wrong,2361,1406,2,0,"Ahh, I just got out of a big relationship, Im not looking for any thing serious.",sadness,neutral,neutral,4,0.5227683186531067,16
+newly_correct_by_MV5,2365,1406,6,2,Oh wow! Im free for her!,joy,surprise,joy,3,0.5012280344963074,6
+all_primary_wrong,2366,1406,7,0,"Oh, wait a second! I didnt say I wasnt free!",surprise,anger,anger,3,0.3066019117832184,10
+all_primary_wrong,2369,1406,10,1,"Oh well, thats uh, a little later than I uh, generally care to stay, but sure!",joy,neutral,neutral,4,0.6648868918418884,16
+all_primary_wrong,2374,1407,2,0,"Yeah, save it for the cab, okay.",disgust,neutral,neutral,5,0.924744188785553,7
+all_primary_wrong,2376,1407,4,2,"What, so I can't lokk nice? There might be doctors there.",neutral,anger,anger,4,0.38252493739128113,11
+all_primary_wrong,2378,1407,6,3,"All right, all right.",anger,neutral,neutral,5,0.9271084070205688,4
+newly_correct_by_MV5,2379,1407,7,0,What is that?,surprise,neutral,surprise,3,0.4500609040260315,3
+all_primary_wrong,2386,1407,14,0,"That's nice. Get out Let's go, come on.",disgust,neutral,neutral,5,0.6312210559844971,8
+all_primary_wrong,2387,1407,15,3,"All right, I'm going. I'm going.",anger,neutral,neutral,5,0.9029921293258667,6
+all_primary_wrong,2390,1408,0,0,WHAT IS IT?!,anger,surprise,surprise,5,0.95561683177948,3
+all_primary_wrong,2391,1408,1,1,"Okay, I-I d'know, you-you just- you have a quality.",joy,neutral,neutral,5,0.7266371846199036,9
+all_primary_wrong,2393,1408,3,0,"Oh, oh, a quality, good, because I was worried you guys were gonna be vague about this.",neutral,joy,joy,5,0.4797807037830353,17
+all_primary_wrong,2394,1408,4,1,"Hello? Hello? Oh! Rachel, it's Paolo calling from Rome.",joy,neutral,neutral,3,0.3632958233356476,9
+all_primary_wrong,2397,1408,7,3,"Monica, your dad just beeped in, but can you make it quick? Talking to Rome.  I'm talking to Rome.",joy,neutral,neutral,5,0.9177377820014954,19
+all_primary_wrong,2398,1408,8,1,"Hey dad, what's up?  Oh God. Ross, it's Nana.",sadness,surprise,surprise,5,0.5374546051025391,9
+all_primary_wrong,2399,1409,0,0,"So um, so what's up, you came to see me yesterday.",joy,neutral,neutral,5,0.8756687641143799,11
+all_primary_wrong,2400,1409,1,1,"Oh, yeah, um, alright, I kinda need a divorce.",neutral,sadness,sadness,5,0.6250627040863037,9
+all_primary_wrong,2402,1410,1,1,You know it?,surprise,neutral,neutral,5,0.8964119553565979,3
+all_primary_wrong,2415,1411,9,1,"Joe Stalin. Y'know, that's pretty good.",joy,neutral,neutral,4,0.5882170796394348,6
+all_primary_wrong,2417,1411,11,1,Joseph Stalin. I think you'd remember that!,joy,neutral,neutral,4,0.40405768156051636,7
+all_primary_wrong,2421,1412,2,0,I-I studied evolution.,joy,neutral,neutral,5,0.7664215564727783,3
+all_primary_wrong,2422,1412,3,0,"Remember, evolution?",joy,neutral,neutral,5,0.7198383212089539,2
+all_primary_wrong,2423,1412,4,0,Monkey into man?,anger,neutral,neutral,4,0.42361873388290405,3
+all_primary_wrong,2428,1412,9,2,You are both idiots.,disgust,anger,anger,3,0.5045901536941528,4
+all_primary_wrong,2433,1412,14,0,Its your joke.,neutral,anger,anger,5,0.5282695889472961,3
+all_primary_wrong,2434,1412,15,1,Is not.,anger,neutral,neutral,5,0.8710390329360962,2
+all_primary_wrong,2436,1413,1,1,I didnt!,joy,surprise,anger,3,0.3261584937572479,2
+all_primary_wrong,2439,1413,4,0,"Ooh, you nailed the Old Lady!",surprise,joy,joy,5,0.9125940799713135,6
+all_primary_wrong,2441,1413,6,0,"Did you, did you",anger,neutral,neutral,5,0.7288951277732849,4
+all_primary_wrong,2443,1413,8,0,Give me your hands.  Strings. Gimme it!  Pick. Do you want to learn to play guitar?,anger,joy,joy,4,0.5674729347229004,16
+all_primary_wrong,2455,1415,0,0,Hi!,neutral,joy,joy,5,0.9257929921150208,1
+all_primary_wrong,2457,1415,2,0,Wow! Skates!,joy,surprise,surprise,5,0.8987351059913635,2
+all_primary_wrong,2462,1415,7,1,"Oh, these are gonna go in my permanent collection.",joy,neutral,neutral,4,0.6247898936271667,9
+all_primary_wrong,2470,1415,15,0,I bought a restaurant and I would like you to be the head chef.,joy,neutral,neutral,5,0.8292723298072815,14
+all_primary_wrong,2476,1416,4,2,"She's not gonna make you wear one of those big plastic cones, is she?",fear,neutral,neutral,5,0.7578203678131104,14
+all_primary_wrong,2477,1416,5,0,She says Marcel's humping thing's not a phase. Apparently he's reached sexual maturity.,sadness,neutral,neutral,4,0.6273898482322693,13
+newly_correct_by_MV5,2478,1416,6,1,Hey! He beat ya.,joy,neutral,joy,3,0.36413073539733887,4
+all_primary_wrong,2479,1416,7,0,"She says as time goes on, he's gonna start getting agressive and violent.",sadness,neutral,neutral,4,0.3234909474849701,13
+all_primary_wrong,2482,1417,0,0,Aww man! I cant believe I locked myself out again!,anger,surprise,surprise,5,0.5333247184753418,10
+all_primary_wrong,2483,1417,1,1,Hang on buddy!,anger,neutral,neutral,5,0.5360950231552124,3
+all_primary_wrong,2486,1418,0,0,"But we haven't seen each other since then. Well I land in China, guess who's in charge of the dig.",surprise,neutral,neutral,5,0.9267078638076782,20
+all_primary_wrong,2496,1419,8,0,I just want this to be  about what it is!,joy,anger,anger,5,0.6570667028427124,10
+all_primary_wrong,2498,1419,10,0,The physical act of love.,joy,neutral,neutral,5,0.5898699760437012,5
+all_primary_wrong,2502,1419,14,0,You weren't trying to entice me with your nakedness.,joy,neutral,neutral,3,0.2886166572570801,9
+all_primary_wrong,2504,1419,16,0,No! No!  No!  No-no-no-no.,joy,fear,fear,3,0.3712453842163086,4
+all_primary_wrong,2512,1420,7,0,"Y'know, it's hand, hand, head, head,  up, pas de bouree, pas de bouree, big turn here, grand sissone, sissone, sissone, slide back, step, step, step, and jazz hands!",neutral,joy,joy,5,0.8993672132492065,28
+all_primary_wrong,2513,1420,8,1,"It's ah, step-ity, step and jazz hands.",sadness,joy,joy,5,0.7012265920639038,7
+all_primary_wrong,2514,1420,9,0,Have fun.,neutral,joy,joy,5,0.7054969072341919,2
+all_primary_wrong,2517,1421,1,1,"Oh, I so can't believe this! My uterus is an inhospitable environment? I was trying so hard to be a good hostess!",surprise,sadness,anger,3,0.2723713517189026,22
+all_primary_wrong,2531,1422,1,0,"Fine. Fine, alright, now you'll never know.",anger,neutral,neutral,4,0.5422319769859314,7
+all_primary_wrong,2545,1423,10,0,"Hey, hey, Yertle the Turtle. A classic.",joy,neutral,neutral,5,0.6516112685203552,7
+all_primary_wrong,2548,1423,13,1,"What, you don't think they can hear sounds in there?",joy,surprise,surprise,5,0.6857900023460388,10
+newly_wrong_by_MV5,2550,1424,0,0,I have no idea what you just said.,neutral,neutral,surprise,3,0.48834583163261414,8
+all_primary_wrong,2553,1424,3,1,I'm trppd... in an ATM vstbl... wth,fear,sadness,disgust,4,0.461332231760025,7
+newly_wrong_by_MV5,2555,1424,5,1,"Yeah, like that thought never entered my mind.",neutral,neutral,surprise,3,0.38756200671195984,8
+all_primary_wrong,2561,1425,5,0,"Well, up yours too!",anger,joy,joy,5,0.6693053841590881,4
+all_primary_wrong,2568,1427,2,2,"Yeah, are you just going down there to gawk at that hot girl with the belly button ring again?",anger,neutral,neutral,4,0.2900427579879761,19
+all_primary_wrong,2576,1430,0,0,Whats the matter?,sadness,neutral,neutral,4,0.7036918997764587,3
+newly_correct_by_MV5,2577,1431,0,0,Someone on the subway licked my neck! Licked my neck!!,disgust,anger,disgust,4,0.45454874634742737,10
+all_primary_wrong,2582,1431,5,2,"Thats not true, there are great pictures of us!",surprise,joy,joy,5,0.6256024837493896,9
+newly_correct_by_MV5,2586,1431,9,2,"Oh, heres a great one.",joy,neutral,joy,4,0.5745869874954224,5
+all_primary_wrong,2588,1431,11,2,"I know, but look at me: all tan.",joy,neutral,neutral,4,0.3626333177089691,8
+all_primary_wrong,2591,1431,14,1,"Yeah thats great! Next to that, Chandler wont look so stupid.",neutral,joy,joy,5,0.9471821188926697,11
+all_primary_wrong,2604,1432,10,0,"Yeah, fade the accent out and people will think you’re, y’know, that you’re adjusting to life in America.",anger,neutral,neutral,5,0.9392828345298767,18
+all_primary_wrong,2606,1432,12,2,They’re not listening too me?,surprise,anger,anger,5,0.6797711253166199,5
+all_primary_wrong,2608,1432,14,2,Monica you really think I should try this phasing out thing?,neutral,anger,anger,3,0.32610830664634705,11
