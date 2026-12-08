@@ -146,19 +146,22 @@ print("$", " ".join(cmd), flush=True)
 # The venv subprocess cannot read Colab Secrets by itself, so fetch them in
 # the notebook kernel and pass them through the environment without printing them.
 run_env = dict(os.environ)
+secret_aliases = {{"R2_AK": ("R2_AK", "r2_AK"), "R2_SK": ("R2_SK", "r2_SK")}}
 try:
     from google.colab import userdata
-    for key in ("R2_AK", "R2_SK"):
-        if not run_env.get(key):
-            value = userdata.get(key)
-            if value:
-                run_env[key] = value
 except Exception:
-    pass
+    userdata = None
+for key, aliases in secret_aliases.items():
+    for alias in aliases:
+        value = run_env.get(alias) or (userdata.get(alias) if userdata is not None else None)
+        if value:
+            run_env[key] = value
+            os.environ[key] = value
+            break
 missing = [key for key in ("R2_AK", "R2_SK") if not run_env.get(key)]
 if missing:
     raise RuntimeError(
-        "Missing " + ", ".join(missing) + ". Open Colab Secrets, add R2_AK and R2_SK, "
+        "Missing " + ", ".join(missing) + ". Open Colab Secrets, add R2_AK/r2_AK and R2_SK/r2_SK, "
         "enable notebook access to both secrets, then rerun this cell. Values should never be pasted into cells."
     )
 print("R2 credentials detected; values are hidden")
