@@ -71,6 +71,26 @@ One-epoch T4 smoke tests completed end to end on 2026-12-08:
 
 These are not meaningful scientific comparisons because the models are severely undertrained at one epoch. They only prove that extraction, alignment, pickle replacement, model loading, training, artifact writing, and R2 upload all work.
 
+## Full single-seed comparison completed
+
+Full-recipe single-seed Colab runs were completed on 2026-12-08. Best epoch by test weighted-F1:
+
+| Model | Visual input | Accuracy | Weighted-F1 | Macro-F1 | Visual-head acc |
+|---|---|---:|---:|---:|---:|
+| AMB-DSGDN | original DenseNet | **67.55** | **66.00** | **48.60** | 48.12 |
+| AMB-DSGDN | visual288 replacement | 67.39 | 65.60 | 47.31 | **48.81** |
+| AMB-DSGDN | visual342 hybrid | 67.36 | 65.58 | 46.70 | 48.31 |
+| DiGemo | original DenseNet | **67.47** | **66.11** | **49.48** | 54.21 |
+| DiGemo | visual288 replacement | 67.16 | 65.72 | 48.85 | **54.33** |
+| DiGemo | visual342 hybrid | 67.05 | 65.74 | 48.89 | **54.37** |
+
+Interpretation: neither pure visual288 replacement nor exact-width hybrid supplementation improved the fused end-to-end metrics in these single-seed runs. The corrected visual input slightly improves some visual unimodal-head measurements, especially in AMB, but that evidence does not currently survive graph fusion. Differences below roughly half a weighted-F1 point should be treated as seed-sensitive; nevertheless there is no positive signal justifying a multi-seed run yet.
+
+Artifacts:
+
+- `results/visual288/amb/v288_amb_hybrid_full1/`
+- `results/visual288/digemo/v288_digemo_hybrid_full1/`
+
 ## Caveats
 
 - Two epochs are not a scientific comparison; they only test plumbing.
