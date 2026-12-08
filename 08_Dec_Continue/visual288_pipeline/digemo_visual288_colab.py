@@ -1,0 +1,96 @@
+# Generated script twin of the notebook; regenerate with build_colab_notebooks.py.
+
+#@title 1. Configuration
+import os, pathlib, subprocess, sys, time, shutil
+
+PROJECT_REPO = os.environ.get("PROJECT_REPO", "https://github.com/sgimayank/06Dec.git")
+PROJECT_BRANCH = os.environ.get("PROJECT_BRANCH", "main")
+PROJECT_DIR = pathlib.Path("/content/publication_reverse_engineering")
+PIPELINE = PROJECT_DIR / "08_Dec_Continue" / "visual288_pipeline"
+MODEL = "digemo"
+EPOCHS = int(os.environ.get("V288_EPOCHS", "2"))
+RUN_TAG = os.environ.get("V288_RUN_TAG") or f"v288_digemo_" + time.strftime("%Y%m%d_%H%M%S", time.gmtime())
+OUTROOT = pathlib.Path("/content/v288_out") / RUN_TAG
+OUTROOT.mkdir(parents=True, exist_ok=True)
+print("run tag:", RUN_TAG)
+print("epochs :", EPOCHS)
+print("outdir :", OUTROOT)
+
+#@title 2. Pull the visual288 pipeline from GitHub
+if not (PROJECT_DIR / ".git").exists():
+    subprocess.run(["git", "clone", "--depth", "1", "--filter=blob:none", "--sparse", "--branch", PROJECT_BRANCH, PROJECT_REPO, str(PROJECT_DIR)], check=True)
+    subprocess.run(["git", "sparse-checkout", "set", "08_Dec_Continue/visual288_pipeline"], cwd=PROJECT_DIR, check=True)
+else:
+    subprocess.run(["git", "fetch", "origin", PROJECT_BRANCH], cwd=PROJECT_DIR, check=True)
+    subprocess.run(["git", "checkout", PROJECT_BRANCH], cwd=PROJECT_DIR, check=True)
+    subprocess.run(["git", "pull", "--ff-only", "origin", PROJECT_BRANCH], cwd=PROJECT_DIR, check=True)
+sys.path.insert(0, str(PIPELINE))
+print("pipeline:", PIPELINE)
+print("files:", sorted(p.name for p in PIPELINE.glob("*.py")))
+
+#@title 3. Create the training environment
+VENV = pathlib.Path("/content/venv-v288")
+PY = str(VENV / "bin" / "python")
+if not pathlib.Path(PY).exists():
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "uv"], check=True)
+    UV = shutil.which("uv") or os.path.expanduser("~/.local/bin/uv")
+    subprocess.run([UV, "venv", "--python", "3.10", str(VENV)], check=True)
+    subprocess.run([UV, "pip", "install", "--python", PY, "--index-url", "https://download.pytorch.org/whl/cu118", "torch==2.0.0"], check=True)
+    subprocess.run([UV, "pip", "install", "--python", PY,
+        "numpy==1.26.4", "pandas==2.2.2", "scikit-learn==1.4.2", "scipy==1.11.4",
+        "boto3", "thop", "tensorboardX", "matplotlib", "seaborn"], check=True)
+print(subprocess.check_output([PY, "-c", "import torch;print(torch.__version__, torch.version.cuda, torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'cpu')"], text=True))
+
+#@title 4. Clone upstream model repository
+UPSTREAM_URL = "https://github.com/xchilryhkang/DiGemo.git"
+REPO = pathlib.Path("/content/DiGemo")
+if not (REPO / ".git").exists():
+    subprocess.run(["git", "clone", "--depth", "1", UPSTREAM_URL, str(REPO)], check=True)
+print("upstream HEAD:", subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], cwd=REPO, text=True).strip())
+
+#@title 5. Build/download the visual288 replacement pickle
+cmd = [PY, str(PIPELINE / "prepare_visual288_data.py"), "--model", MODEL, "--workdir", "/content/visual288_work"]
+print("$", " ".join(cmd), flush=True)
+subprocess.run(cmd, check=True)
+PREPARED = pathlib.Path("/content/visual288_work") / f"digemo_meld_visual288.pkl"
+if not PREPARED.exists():
+    raise FileNotFoundError(PREPARED)
+print("prepared:", PREPARED, PREPARED.stat().st_size, "bytes")
+audit = PREPARED.with_suffix(".audit.json")
+if audit.exists():
+    print(audit.read_text()[:4000])
+
+DATA_ARG = str(PREPARED)
+print("using replacement pickle directly:", DATA_ARG)
+
+#@title 6. Train smoke test
+runner = PIPELINE / "run_digemo.py"
+cmd = [PY, str(runner), "--repo", str(REPO), "--data", DATA_ARG, "--outdir", str(OUTROOT), "--epochs", str(EPOCHS)] + "--batch-size 16 --lr 5e-6 --l2 1e-5 --hidden-dim 512 --win 4 4 --heter-n-layers 2 2 2 --dropout-1 0.2 --dropout-2 0.3 --gammas 1.0 0.2 1.0 --num-heads 32 --temp 10.0 --seeds 260".split()
+print("$", " ".join(cmd), flush=True)
+env = dict(os.environ)
+env["PYTHONPATH"] = str(PIPELINE) + os.pathsep + str(REPO)
+t0 = time.time()
+proc = subprocess.Popen(cmd, cwd=REPO, env=env, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, bufsize=1)
+lines = []
+for line in proc.stdout:
+    lines.append(line.rstrip("\n"))
+    print(line, end="", flush=True)
+rc = proc.wait()
+wall = time.time() - t0
+pathlib.Path(OUTROOT, "stdout.log").write_text("\n".join(lines) + "\n", encoding="utf-8")
+print(f"exit={rc} wall={wall:.1f}s")
+if rc != 0:
+    raise SystemExit(f"runner failed with {rc}; see stdout.log")
+
+#@title 7. Upload artifacts to R2 and print summary
+import exp2_lib as L
+client = L.r2_client()
+prefix = f"results/visual288/{MODEL}/{RUN_TAG}"
+keys = L.r2_put_tree(client, str(OUTROOT), prefix)
+print(f"uploaded {len(keys)} files to {prefix}")
+summary = OUTROOT / "summary.md"
+if summary.exists():
+    print("\n" + "=" * 78)
+    print(summary.read_text(encoding="utf-8"))
+else:
+    print("summary.md not found; inspect", OUTROOT)

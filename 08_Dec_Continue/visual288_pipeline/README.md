@@ -1,0 +1,57 @@
+# visual288 replacement pipeline for AMB-DSGDN and DiGemo
+
+This folder builds and smoke-tests a simple replacement for the original MELD visual feature channel.
+
+## Replacement representation
+
+For every realigned MELD utterance, `build_visual288.py` creates a 288-dimensional, label-free feature vector:
+
+| Slice | Meaning |
+|---|---|
+| `0:260` | 52 blendshape means + 52 stds + 52 maxima + 52 mean-abs velocities + 52 velocity stds |
+| `260:284` | 8 HSEmotion probability means + 8 stds + 8 maxima |
+| `284:288` | `log1p(T)`, valid-frame fraction, has-blendshape flag, has-HSEmotion flag |
+
+`swap_visual_pickle.py` standardizes these 288 dimensions using mean/std fit only on the pickle `trainVid` rows, then zero-pads dimensions `288:342`. The resulting pickle remains exactly compatible with the original 342-dimensional visual input in both author codebases.
+
+No MELD emotion labels are used to construct or scale the visual features. Labels are used only in diagnostic probes and end-to-end evaluation.
+
+## Current feature-level probe
+
+Before end-to-end replacement, a ridge binary probe trained on train rows only gave full-test neutral/non-neutral ROC-AUC:
+
+| Visual input | Full-test ROC-AUC |
+|---|---:|
+| original distributed DenseNet-342 | 0.577 |
+| visual288 blendshape-only `0:260` | 0.588 |
+| visual288 HSEmotion-only `260:284` | 0.577 |
+| visual288 combined `0:288` | **0.599** |
+
+This is not an end-to-end AMB/DiGemo result; it is the cheap sanity check used to decide whether replacement was worth smoke-testing.
+
+## Files
+
+- `build_visual288.py` — downloads the corrected MediaPipe/HSEmotion archives from R2, builds and uploads `SWE_visual288_v1.npz`
+- `prepare_visual288_data.py` — downloads the small visual store plus the correct original benchmark pickle, then writes a swapped replacement pickle
+- `swap_visual_pickle.py` — performs row alignment, replacement, train-only scaling, zero-padding, and audit output
+- `run_amb.py`, `run_digemo.py`, `exp2_lib.py` — instrumented EXP-002-style author-model runners
+- `build_colab_notebooks.py` — regenerates the two notebooks
+- `amb_visual288_colab.ipynb` — lightweight Colab notebook for AMB-DSGDN
+- `digemo_visual288_colab.ipynb` — lightweight Colab notebook for DiGemo
+
+## Running the notebooks manually
+
+1. Open the desired notebook in Google Colab.
+2. Use a GPU runtime.
+3. Add Colab Secrets named `R2_AK` and `R2_SK`. Do not paste values into notebook cells.
+4. Run all cells.
+5. Default `EPOCHS=2` is a plumbing smoke test. After it succeeds, set `V288_EPOCHS=20` for AMB-DSGDN or `V288_EPOCHS=50` for DiGemo for a fuller run, or edit the configuration cell.
+
+The notebooks pull only this pipeline directory from the public `sgimayank/06Dec` GitHub repository using sparse partial clone, clone the upstream author repository separately, prepare the replacement pickle, train, and upload artifacts to R2 under `results/visual288/<model>/<run_tag>/`.
+
+## Caveats
+
+- Two epochs are not a scientific comparison; they only test plumbing.
+- Compare full runs against the EXP-002 baselines on the same 2,610-row MELD test set: AMB accuracy 67.55 / weighted-F1 66.00; DiGemo accuracy 67.47 / weighted-F1 66.11.
+- The most important diagnostic is whether the captured visual unimodal head rises above neutral/base-rate behavior.
+- Missing visual evidence is retained as a row rather than dropping utterances, preserving dialogue structure.
