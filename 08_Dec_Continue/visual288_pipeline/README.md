@@ -43,7 +43,7 @@ This is not an end-to-end AMB/DiGemo result; it is the cheap sanity check used t
 
 1. Open the desired notebook in Google Colab.
 2. Use a GPU runtime.
-3. Add Colab Secrets named `R2_AK` and `R2_SK`. Do not paste values into notebook cells.
+3. Add Colab Secrets named `R2_AK` and `R2_SK`, and enable notebook access to both secrets. Do not paste values into notebook cells.
 4. Run all cells.
 5. Default `EPOCHS=2` is a plumbing smoke test. After it succeeds, set `V288_EPOCHS=20` for AMB-DSGDN or `V288_EPOCHS=50` for DiGemo for a fuller run, or edit the configuration cell.
 

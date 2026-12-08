@@ -142,7 +142,33 @@ print("using replacement pickle directly:", DATA_ARG)
     return code(f'''#@title 5. Build/download the visual288 replacement pickle
 cmd = [PY, str(PIPELINE / "prepare_visual288_data.py"), "--model", MODEL, "--workdir", "/content/visual288_work"]
 print("$", " ".join(cmd), flush=True)
-subprocess.run(cmd, check=True)
+
+# The venv subprocess cannot read Colab Secrets by itself, so fetch them in
+# the notebook kernel and pass them through the environment without printing them.
+run_env = dict(os.environ)
+try:
+    from google.colab import userdata
+    for key in ("R2_AK", "R2_SK"):
+        if not run_env.get(key):
+            value = userdata.get(key)
+            if value:
+                run_env[key] = value
+except Exception:
+    pass
+missing = [key for key in ("R2_AK", "R2_SK") if not run_env.get(key)]
+if missing:
+    raise RuntimeError(
+        "Missing " + ", ".join(missing) + ". Open Colab Secrets, add R2_AK and R2_SK, "
+        "enable notebook access to both secrets, then rerun this cell. Values should never be pasted into cells."
+    )
+print("R2 credentials detected; values are hidden")
+prep = subprocess.run(cmd, env=run_env, text=True, capture_output=True)
+if prep.stdout:
+    print(prep.stdout)
+if prep.stderr:
+    print(prep.stderr, file=sys.stderr)
+if prep.returncode != 0:
+    raise RuntimeError(f"prepare_visual288_data.py failed with exit code {{prep.returncode}}; see output above")
 PREPARED = pathlib.Path("/content/visual288_work") / f"{model}_meld_visual288.pkl"
 if not PREPARED.exists():
     raise FileNotFoundError(PREPARED)
