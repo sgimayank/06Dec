@@ -176,7 +176,7 @@ if prep.stderr:
 if prep.returncode != 0:
     raise RuntimeError(f"prepare_visual288_data.py failed with exit code {{prep.returncode}}; see output above")
 suffix = "visual288" if FEATURE_MODE == "replacement" else "visual342hybrid"
-PREPARED = pathlib.Path("/content/visual288_work") / f"{model}_meld_" + suffix + ".pkl"
+PREPARED = pathlib.Path("/content/visual288_work") / (f"{model}_meld_" + suffix + ".pkl")
 if not PREPARED.exists():
     raise FileNotFoundError(PREPARED)
 print("prepared:", PREPARED, PREPARED.stat().st_size, "bytes")
