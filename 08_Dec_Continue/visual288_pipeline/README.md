@@ -29,6 +29,17 @@ Before end-to-end replacement, a ridge binary probe trained on train rows only g
 
 This is not an end-to-end AMB/DiGemo result; it is the cheap sanity check used to decide whether replacement was worth smoke-testing.
 
+## Hybrid visual342 mode
+
+`swap_visual_pickle.py --feature-mode hybrid` now fills the previously zero tail with a label-free, train-only 54-component PCA compression of the original DenseNet visual channel:
+
+| Slice | Hybrid meaning |
+|---|---|
+| `0:288` | corrected visual288 features, train-only z-scored |
+| `288:342` | 54 PCA components of original DenseNet visual, train-only z-scored |
+
+This tests supplementation without changing either author architecture. The notebooks default to `V288_FEATURE_MODE=hybrid`; set `V288_FEATURE_MODE=replacement` to reproduce the earlier pure visual288 replacement.
+
 ## Files
 
 - `build_visual288.py` — downloads the corrected MediaPipe/HSEmotion archives from R2, builds and uploads `SWE_visual288_v1.npz`

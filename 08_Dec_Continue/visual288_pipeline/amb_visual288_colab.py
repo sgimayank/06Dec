@@ -9,11 +9,13 @@ PROJECT_DIR = pathlib.Path("/content/publication_reverse_engineering")
 PIPELINE = PROJECT_DIR / "08_Dec_Continue" / "visual288_pipeline"
 MODEL = "amb"
 EPOCHS = int(os.environ.get("V288_EPOCHS", "2"))
-RUN_TAG = os.environ.get("V288_RUN_TAG") or f"v288_amb_" + time.strftime("%Y%m%d_%H%M%S", time.gmtime())
+FEATURE_MODE = os.environ.get("V288_FEATURE_MODE", "hybrid")
+RUN_TAG = os.environ.get("V288_RUN_TAG") or f"v288_amb_" + FEATURE_MODE + "_" + time.strftime("%Y%m%d_%H%M%S", time.gmtime())
 OUTROOT = pathlib.Path("/content/v288_out") / RUN_TAG
 OUTROOT.mkdir(parents=True, exist_ok=True)
 print("run tag:", RUN_TAG)
 print("epochs :", EPOCHS)
+print("feature mode:", FEATURE_MODE)
 print("outdir :", OUTROOT)
 
 #@title 2. Pull the visual288 pipeline from GitHub
@@ -49,7 +51,7 @@ if not (REPO / ".git").exists():
 print("upstream HEAD:", subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], cwd=REPO, text=True).strip())
 
 #@title 5. Build/download the visual288 replacement pickle
-cmd = [PY, str(PIPELINE / "prepare_visual288_data.py"), "--model", MODEL, "--workdir", "/content/visual288_work"]
+cmd = [PY, str(PIPELINE / "prepare_visual288_data.py"), "--model", MODEL, "--workdir", "/content/visual288_work", "--feature-mode", FEATURE_MODE]
 print("$", " ".join(cmd), flush=True)
 
 # The venv subprocess cannot read Colab Secrets by itself, so fetch them in
@@ -81,7 +83,8 @@ if prep.stderr:
     print(prep.stderr, file=sys.stderr)
 if prep.returncode != 0:
     raise RuntimeError(f"prepare_visual288_data.py failed with exit code {prep.returncode}; see output above")
-PREPARED = pathlib.Path("/content/visual288_work") / f"amb_meld_visual288.pkl"
+suffix = "visual288" if FEATURE_MODE == "replacement" else "visual342hybrid"
+PREPARED = pathlib.Path("/content/visual288_work") / f"amb_meld_" + suffix + ".pkl"
 if not PREPARED.exists():
     raise FileNotFoundError(PREPARED)
 print("prepared:", PREPARED, PREPARED.stat().st_size, "bytes")

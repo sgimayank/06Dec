@@ -135,6 +135,7 @@ def main():
     ap.add_argument("--visual-npz", required=True)
     ap.add_argument("--output-pickle", required=True)
     ap.add_argument("--audit-json", default="")
+    ap.add_argument("--feature-mode", choices=("replacement", "hybrid"), default=os.environ.get("FEATURE_MODE", "replacement"))
     args, _unknown = ap.parse_known_args()
 
     inp = Path(args.input_pickle)
@@ -206,11 +207,45 @@ def main():
     std = train_rows.std(axis=0)
     std = np.maximum(std, 1e-6)
 
+    hybrid_info = None
+    if args.feature_mode == "hybrid":
+        # Fill the otherwise zero tail with a train-only PCA compression of the
+        # original DenseNet visual channel: 288 corrected dims + 54 original-visual
+        # compressed dims = exactly the original 342-dimensional input width.
+        orig_train = np.concatenate([np.asarray(visual[vid], dtype=np.float32) for vid in train_vid], axis=0)
+        orig_mean = orig_train.mean(axis=0)
+        centered = orig_train - orig_mean
+        cov = (centered.T @ centered) / max(centered.shape[0] - 1, 1)
+        eigvals, eigvecs = np.linalg.eigh(cov.astype(np.float64))
+        order = np.argsort(eigvals)[::-1][:54]
+        comps = eigvecs[:, order].T.astype(np.float32)
+        # Deterministic PCA sign convention.
+        pivot = np.argmax(np.abs(comps), axis=1)
+        signs = np.sign(comps[np.arange(comps.shape[0]), pivot])
+        signs[signs == 0] = 1
+        comps *= signs[:, None]
+        orig_proj_train = centered @ comps.T
+        proj_mean = orig_proj_train.mean(axis=0)
+        proj_std = np.maximum(orig_proj_train.std(axis=0), 1e-6)
+        total_var = float(np.maximum(eigvals, 0).sum())
+        hybrid_info = {
+            "tail_dims": "288:342",
+            "method": "train-only PCA compression of original DenseNet visual channel",
+            "n_components": 54,
+            "variance_explained_frac": float(np.maximum(eigvals[order], 0).sum() / max(total_var, 1e-12)),
+        }
+    else:
+        orig_mean = comps = proj_mean = proj_std = None
+
     new_visual = {}
     for vid in all_vid:
         scaled = (raw_visual[vid] - mean) / std
         padded = np.zeros((scaled.shape[0], 342), dtype=np.float32)
         padded[:, :288] = scaled.astype(np.float32)
+        if args.feature_mode == "hybrid":
+            orig = np.asarray(visual[vid], dtype=np.float32)
+            proj = (orig - orig_mean) @ comps.T
+            padded[:, 288:342] = ((proj - proj_mean) / proj_std).astype(np.float32)
         new_visual[vid] = padded
 
     items[lay["visual"]] = new_visual
@@ -225,7 +260,12 @@ def main():
     audit["output_pickle"] = str(outpath)
     audit["output_bytes"] = outpath.stat().st_size
     audit["output_sha256"] = sha256(outpath)
-    audit["scaler"] = "mean/std fit on trainVid rows only; first 288 dims scaled, dims 288:342 zero padding"
+    audit["feature_mode"] = args.feature_mode
+    audit["scaler"] = "mean/std fit on trainVid rows only; first 288 dims scaled"
+    if hybrid_info is not None:
+        audit["hybrid_tail"] = hybrid_info
+    else:
+        audit["hybrid_tail"] = "dims 288:342 are zero padding"
     audit_path = Path(args.audit_json) if args.audit_json else outpath.with_suffix(".audit.json")
     audit_path.write_text(json.dumps(audit, indent=2), encoding="utf-8")
     print(json.dumps({k: audit[k] for k in ("method_counts", "coverage", "label_match_frac", "n_utterances", "output_bytes", "output_sha256")}, indent=2))

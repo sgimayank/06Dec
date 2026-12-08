@@ -67,6 +67,7 @@ def main():
     ap.add_argument("--model", choices=sorted(PICKLE_KEYS), default=os.environ.get("MODEL"))
     ap.add_argument("--workdir", default=os.environ.get("WORKDIR", "/content/visual288_work"))
     ap.add_argument("--out", default=os.environ.get("OUT", ""))
+    ap.add_argument("--feature-mode", choices=("replacement", "hybrid"), default=os.environ.get("FEATURE_MODE", "replacement"))
     args, _unknown = ap.parse_known_args()
     if not args.model:
         ap.error("--model or MODEL env is required")
@@ -83,10 +84,11 @@ def main():
         dest = download(s3, key, work / f"realigned_{split}_sent_emo.csv")
         env[f"REALIGNED_{split.upper()}_CSV"] = str(dest)
 
-    out = Path(args.out) if args.out else work / f"{args.model}_meld_visual288.pkl"
+    suffix = "visual288" if args.feature_mode == "replacement" else "visual342hybrid"
+    out = Path(args.out) if args.out else work / f"{args.model}_meld_{suffix}.pkl"
     script = Path(os.environ["SWAP_SCRIPT"]) if os.environ.get("SWAP_SCRIPT") else Path(__file__).with_name("swap_visual_pickle.py")
     audit = out.with_suffix(".audit.json")
-    cmd = [sys.executable, str(script), "--input-pickle", str(original), "--visual-npz", str(visual), "--output-pickle", str(out), "--audit-json", str(audit)]
+    cmd = [sys.executable, str(script), "--input-pickle", str(original), "--visual-npz", str(visual), "--output-pickle", str(out), "--audit-json", str(audit), "--feature-mode", args.feature_mode]
     log("$ " + " ".join(cmd))
     subprocess.run(cmd, check=True, env=env)
     print(str(out))

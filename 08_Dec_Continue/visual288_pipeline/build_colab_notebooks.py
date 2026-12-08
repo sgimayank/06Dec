@@ -42,12 +42,13 @@ def code(source):
 def overview(spec):
     return md(f"""# {spec['title']}
 
-This notebook smoke-tests replacement of the original 342-dimensional MELD visual channel with the corrected, utterance-pooled **visual288** representation:
+This notebook tests an exact-342 hybrid visual channel: the corrected, utterance-pooled **visual288** representation plus a compressed version of the original DenseNet visual features:
 
 - 260 dimensions: mean/std/max blendshape, mean-abs/std velocity
 - 24 dimensions: mean/std/max HSEmotion probabilities
 - 4 dimensions: duration, valid fraction, interpolated fraction, has-visual flag
-- zero-padded back to 342 dimensions so the upstream model architecture is unchanged
+- in default **hybrid** mode, dimensions 288:342 contain a train-only 54-component PCA compression of the original DenseNet visual channel
+- set `V288_FEATURE_MODE=replacement` to use zeros in dimensions 288:342 instead
 
 ## Before running
 
@@ -73,11 +74,13 @@ PROJECT_DIR = pathlib.Path("/content/publication_reverse_engineering")
 PIPELINE = PROJECT_DIR / "08_Dec_Continue" / "visual288_pipeline"
 MODEL = "{model}"
 EPOCHS = int(os.environ.get("V288_EPOCHS", "{spec['epochs']}"))
-RUN_TAG = os.environ.get("V288_RUN_TAG") or f"v288_{model}_" + time.strftime("%Y%m%d_%H%M%S", time.gmtime())
+FEATURE_MODE = os.environ.get("V288_FEATURE_MODE", "hybrid")
+RUN_TAG = os.environ.get("V288_RUN_TAG") or f"v288_{model}_" + FEATURE_MODE + "_" + time.strftime("%Y%m%d_%H%M%S", time.gmtime())
 OUTROOT = pathlib.Path("/content/v288_out") / RUN_TAG
 OUTROOT.mkdir(parents=True, exist_ok=True)
 print("run tag:", RUN_TAG)
 print("epochs :", EPOCHS)
+print("feature mode:", FEATURE_MODE)
 print("outdir :", OUTROOT)
 ''')
 
@@ -140,7 +143,7 @@ DATA_ARG = str(PREPARED)
 print("using replacement pickle directly:", DATA_ARG)
 '''
     return code(f'''#@title 5. Build/download the visual288 replacement pickle
-cmd = [PY, str(PIPELINE / "prepare_visual288_data.py"), "--model", MODEL, "--workdir", "/content/visual288_work"]
+cmd = [PY, str(PIPELINE / "prepare_visual288_data.py"), "--model", MODEL, "--workdir", "/content/visual288_work", "--feature-mode", FEATURE_MODE]
 print("$", " ".join(cmd), flush=True)
 
 # The venv subprocess cannot read Colab Secrets by itself, so fetch them in
@@ -172,7 +175,8 @@ if prep.stderr:
     print(prep.stderr, file=sys.stderr)
 if prep.returncode != 0:
     raise RuntimeError(f"prepare_visual288_data.py failed with exit code {{prep.returncode}}; see output above")
-PREPARED = pathlib.Path("/content/visual288_work") / f"{model}_meld_visual288.pkl"
+suffix = "visual288" if FEATURE_MODE == "replacement" else "visual342hybrid"
+PREPARED = pathlib.Path("/content/visual288_work") / f"{model}_meld_" + suffix + ".pkl"
 if not PREPARED.exists():
     raise FileNotFoundError(PREPARED)
 print("prepared:", PREPARED, PREPARED.stat().st_size, "bytes")
