@@ -184,6 +184,10 @@ prefix = f"results/visual288/{{MODEL}}/{{RUN_TAG}}"
 keys = L.r2_put_tree(client, str(OUTROOT), prefix)
 print(f"uploaded {{len(keys)}} files to {{prefix}}")
 summary = OUTROOT / "summary.md"
+if not summary.exists():
+    nested = sorted(OUTROOT.glob("seed_*/summary.md"))
+    if nested:
+        summary = nested[0]
 if summary.exists():
     print("\\n" + "=" * 78)
     print(summary.read_text(encoding="utf-8"))

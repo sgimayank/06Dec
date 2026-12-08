@@ -49,6 +49,17 @@ This is not an end-to-end AMB/DiGemo result; it is the cheap sanity check used t
 
 The notebooks pull only this pipeline directory from the public `sgimayank/06Dec` GitHub repository using sparse partial clone, clone the upstream author repository separately, prepare the replacement pickle, train, and upload artifacts to R2 under `results/visual288/<model>/<run_tag>/`.
 
+## Colab smoke validation already completed
+
+One-epoch T4 smoke tests completed end to end on 2026-12-08:
+
+| Model | Epochs | Accuracy | Weighted-F1 | Visual unimodal-head accuracy | Purpose |
+|---|---:|---:|---:|---:|---|
+| AMB-DSGDN | 1 | 65.06 | 59.97 | 29.35 | plumbing validation only |
+| DiGemo | 1 | 48.12 | 31.27 | 48.01 | plumbing validation only |
+
+These are not meaningful scientific comparisons because the models are severely undertrained at one epoch. They only prove that extraction, alignment, pickle replacement, model loading, training, artifact writing, and R2 upload all work.
+
 ## Caveats
 
 - Two epochs are not a scientific comparison; they only test plumbing.
